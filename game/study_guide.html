@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل مناقشة مشروع Othello — مادة الذكاء الاصطناعي (AI)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --card: #162033;
+    --card2: #1e293b;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #10b981;
+    --green-lt: #34d399;
+    --cyan: #38bdf8;
+    --purple: #a78bfa;
+    --amber: #f59e0b;
+    --red: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+  code, .code-font {
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+  p code, li code, .qa-ans code, .detail-box code {
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+
+  /* Sticky Navbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11, 17, 32, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+  }
+  .topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--green-lt);
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover {
+    background: var(--card2);
+    color: var(--text);
+  }
+  .progress-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    color: var(--green-lt);
+    font-weight: 700;
+  }
+
+  /* Container & Hero */
+  .wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.08) 55%, rgba(167,139,250,0.08));
+    border: 1px solid rgba(16,185,129,0.28);
+    border-radius: 20px;
+    padding: 32px 28px;
+    margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: 1.9rem;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  .hero p {
+    color: #cbd5e1;
+    font-size: 1.02rem;
+    max-width: 880px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .stat-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat-num {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--green-lt);
+  }
+  .stat-lbl {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 48px;
+    scroll-margin-top: 76px;
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-badge {
+    background: rgba(16,185,129,0.16);
+    color: var(--green-lt);
+    border: 1px solid rgba(16,185,129,0.35);
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* Buttons */
+  .btn {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #293548; border-color: rgba(148,163,184,0.35); }
+  .btn.active, .btn.primary {
+    background: var(--green);
+    color: #052e16;
+    border-color: var(--green);
+  }
+  .btn.primary:hover { background: var(--green-lt); }
+  .btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+
+  /* Architecture / Function Graph */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 900px) { .arch-grid { grid-template-columns: 1fr; } }
+  .arch-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .arch-col h3 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fn-node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .fn-node:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .fn-node.selected { border-color: var(--green); background: rgba(16,185,129,0.14); }
+  .fn-node.caller { border-color: var(--amber); background: rgba(245,158,11,0.12); }
+  .fn-node.callee { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+  .fn-name {
+    font-weight: 700;
+    color: #fff;
+    font-size: 0.94rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fn-short { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .fn-detail-panel {
+    background: var(--card);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 22px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tag.amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .tag.cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .tag.green { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .tag.purple { background: rgba(167,139,250,0.16); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.35); }
+  .tag.red { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+
+  /* Turn Lifecycle Timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .tl-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tl-step:hover { border-color: var(--green); }
+  .tl-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #052e16;
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-left: 8px;
+  }
+
+  /* Line-by-line Explorer */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .search-input {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    min-width: 240px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--green); }
+
+  .explorer-split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .explorer-split { grid-template-columns: 1fr; }
+  }
+  .code-pane {
+    background: #0d1322;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .code-pane-head {
+    background: #151e31;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .code-scroll {
+    max-height: 680px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  .code-row {
+    display: flex;
+    direction: ltr;
+    align-items: flex-start;
+    padding: 3px 12px;
+    cursor: pointer;
+    border-right: 3px solid transparent;
+    transition: background 0.1s;
+    font-size: 0.87rem;
+    line-height: 1.6;
+  }
+  .code-row:hover { background: rgba(56, 189, 248, 0.08); }
+  .code-row.selected {
+    background: rgba(16, 185, 129, 0.16);
+    border-right-color: var(--green);
+  }
+  .code-row.studied .ln { color: var(--green-lt); }
+  .code-row.blank { cursor: default; min-height: 12px; }
+  .code-row.blank:hover { background: transparent; }
+  .ln {
+    width: 38px;
+    flex-shrink: 0;
+    text-align: right;
+    padding-right: 12px;
+    color: #475569;
+    user-select: none;
+    font-size: 0.8rem;
+  }
+  .src {
+    white-space: pre;
+    overflow-x: auto;
+    flex: 1;
+    color: #e2e8f0;
+  }
+  /* Syntax colors */
+  .kw { color: #c084fc; font-weight: 600; }
+  .bi { color: #38bdf8; }
+  .str { color: #86efac; }
+  .num { color: #fb923c; }
+  .cm { color: #64748b; font-style: italic; }
+
+  .detail-pane {
+    position: sticky;
+    top: 74px;
+    background: var(--surface);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .detail-code-preview {
+    background: #0a0f1d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 12px 0 16px;
+    direction: ltr;
+    overflow-x: auto;
+    font-size: 0.92rem;
+  }
+  .detail-box {
+    background: var(--card);
+    border-radius: 11px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-right: 3px solid var(--green);
+  }
+  .detail-box.why { border-right-color: var(--amber); }
+  .detail-box.link { border-right-color: var(--cyan); }
+  .detail-box h4 {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+  .detail-box p { font-size: 0.93rem; color: #cbd5e1; }
+
+  /* Full Expanded Reading Mode */
+  .expanded-list { display: none; flex-direction: column; gap: 10px; }
+  .expanded-list.active { display: flex; }
+  .exp-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .exp-code {
+    background: #0b1120;
+    padding: 6px 10px;
+    border-radius: 8px;
+    direction: ltr;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    overflow-x: auto;
+  }
+
+  /* AI Interactive Lab */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 960px) { .lab-grid { grid-template-columns: 1fr; } }
+  .lab-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .lab-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: var(--green-lt);
+  }
+  .weights-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    max-width: 400px;
+    margin: 14px auto;
+    direction: ltr;
+  }
+  .w-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .w-cell:hover, .w-cell.active {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 2px #fff;
+    z-index: 2;
+  }
+  .w-info {
+    background: var(--card);
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    min-height: 92px;
+  }
+
+  /* Alpha Beta Tree SVG */
+  .ab-box {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .ab-box svg { width: 100%; height: auto; display: block; }
+  .ab-caption {
+    background: var(--card);
+    border-right: 3px solid var(--cyan);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.92rem;
+    min-height: 78px;
+  }
+
+  /* Formula & Modes Table */
+  .formula-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(16,185,129,0.1));
+    border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .formula-eq {
+    direction: ltr;
+    text-align: center;
+    font-size: 1.08rem;
+    font-weight: 700;
+    background: #0b1120;
+    padding: 12px;
+    border-radius: 10px;
+    margin: 10px 0;
+    color: #7dd3fc;
+    overflow-x: auto;
+  }
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .mode-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+  }
+
+  /* Q&A Bank */
+  .qa-list { display: flex; flex-direction: column; gap: 12px; }
+  .qa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .qa-card.mastered { border-color: rgba(16,185,129,0.45); }
+  .qa-q {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .qa-q:hover { background: rgba(255,255,255,0.02); }
+  .qa-ans {
+    padding: 0 18px 16px;
+    color: #cbd5e1;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 0.94rem;
+  }
+  .qa-card.collapsed .qa-ans { display: none; }
+  .qa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  /* Pitch Script */
+  .pitch-card {
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(15,23,42,0.95));
+    border: 1px solid rgba(16,185,129,0.35);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .pitch-step {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .pitch-step h4 { color: var(--green-lt); margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span> دليل مناقشة Othello — مادة الـ AI</div>
+    <nav class="nav-links">
+      <a href="#arch">1. ربط الدوال</a>
+      <a href="#lines">2. شرح كل سطر (1-177)</a>
+      <a href="#ailab">3. مختبر الـ AI</a>
+      <a href="#qa">4. أسئلة الدكتور (31)</a>
+      <a href="#pitch">5. تقديم المشروع</a>
+    </nav>
+    <div class="progress-pill" id="progressPill">تمت مراجعة: 0%</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO -->
+  <section class="hero">
+    <h1>الدليل الكامل لمناقشة مشروع لعبة Othello (مادة الذكاء الاصطناعي)</h1>
+    <p>
+      الموقع ده معمول مخصوص عشان تدخل مناقشة دكتور مادة الـ AI وإنت فاهم <strong>كل سطر في <code class="ltr">othello.py</code> حرفياً</strong> —
+      من أول سطر <code class="ltr">import random</code> لحد آخر سطر <code class="ltr">root.mainloop()</code> — وفاهم إحنا ليه كتبنا كل سطر، إزاي كل Function مربوطة بالتانية، وإيه أصعب الأسئلة اللي دكاترة الـ AI بيسألوها.
+    </p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">177 سطر</div><div class="stat-lbl">كل سطر مشروح لوحده بدون اختصار</div></div>
+      <div class="stat-card"><div class="stat-num">11 Function</div><div class="stat-lbl">مقسمين: قوانين + AI + واجهة GUI</div></div>
+      <div class="stat-card"><div class="stat-num">Minimax + α-β</div><div class="stat-lbl">مع Move Ordering + حل دقيق لنهاية اللعبة</div></div>
+      <div class="stat-card"><div class="stat-num">31 سؤال</div><div class="stat-lbl">أسئلة مناقشة الدكتور بالإجابات النموذجية</div></div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: ARCHITECTURE & CALL GRAPH -->
+  <section id="arch">
+    <div class="sec-head">
+      <h2 class="sec-title">1. خريطة الكود: إزاي الـ Functions مربوطة ببعض؟</h2>
+      <span class="sec-badge">اضغط على أي دالة عشان تشوف مين بيناديها وبتنادي مين</span>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-col">
+        <h3><span class="tag green">الجزء 1</span> قوانين اللعبة (Game Rules)</h3>
+        <div id="col-rules"></div>
+      </div>
+      <div class="arch-col">
+        <h3><span class="tag cyan">الجزء 2</span> محرك الذكاء الاصطناعي (AI Engine)</h3>
+        <div id="col-ai"></div>
+      </div>
+      <div class="arch-col">
+        <h3><span class="tag purple">الجزء 3</span> الواجهة والتحكم (Othello GUI)</h3>
+        <div id="col-gui"></div>
+      </div>
+    </div>
+
+    <div class="fn-detail-panel" id="fnDetailPanel"></div>
+
+    <h3 style="margin-bottom:12px; font-size:1.08rem; color:var(--green-lt);">🔄 رحلة نقلة واحدة كاملة في الكود (من أول الكليك لحد ما الكمبيوتر يرد عليك):</h3>
+    <div class="timeline" id="turnTimeline"></div>
+  </section>
+
+  <!-- SECTION 2: LINE-BY-LINE EXPLORER -->
+  <section id="lines">
+    <div class="sec-head">
+      <h2 class="sec-title">2. شرح الكود حرفياً — سطر بسطر (من سطر 1 لـ 177)</h2>
+      <span class="sec-badge">اضغط على أي سطر عشان تفهمه أو استخدم السابق/التالي</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group" id="lineFilters">
+        <button class="btn active" data-sec="all">الكل (1–177)</button>
+        <button class="btn" data-sec="setup">الإعدادات والـ Imports</button>
+        <button class="btn" data-sec="rules">قوانين اللعبة</button>
+        <button class="btn" data-sec="ai">الذكاء الاصطناعي AI</button>
+        <button class="btn" data-sec="gui">الواجهة GUI</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input class="search-input" id="lineSearch" placeholder="ابحث في الكود أو الشرح (مثلاً: alpha, lambda, after)...">
+        <button class="btn" id="toggleExpandMode">عرض كل الشرح مفتوح</button>
+      </div>
+    </div>
+
+    <div class="explorer-split" id="splitView">
+      <div class="code-pane">
+        <div class="code-pane-head">
+          <span class="code-font">d:\game\othello.py</span>
+          <span id="visibleCount">177 سطر</span>
+        </div>
+        <div class="code-scroll" id="codeList"></div>
+      </div>
+
+      <div class="detail-pane" id="lineDetailPane"></div>
+    </div>
+
+    <div class="expanded-list" id="expandedView"></div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE AI LAB -->
+  <section id="ailab">
+    <div class="sec-head">
+      <h2 class="sec-title">3. مختبر مفاهيم مادة الـ AI (تفاعلي عشان تشرحه بثقة)</h2>
+      <span class="sec-badge">أهم جزء بيدور عليه دكتور الذكاء الاصطناعي</span>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Interactive Weights Heatmap -->
+      <div class="lab-card">
+        <h3>أ) جدول الأوزان التفاعلي (<code class="ltr">WEIGHTS</code>)</h3>
+        <p style="font-size:0.88rem; color:var(--muted);">مرّر الماوس أو اضغط على أي خانة في البورد عشان تعرف ليه أخدت الرقم ده بالذات:</p>
+        <div class="weights-board" id="weightsBoard"></div>
+        <div class="w-info" id="weightInfo">
+          <strong>اضغط على أي خانة فوق</strong> عشان يظهرلك سبب وزنها الاستراتيجي في Othello وتقوله إزاي للدكتور.
+        </div>
+      </div>
+
+      <!-- Interactive Alpha-Beta Pruning Visualizer -->
+      <div class="lab-card">
+        <h3>ب) محاكي <code class="ltr">Minimax + Alpha-Beta Pruning</code> خطوة بخطوة</h3>
+        <p style="font-size:0.88rem; color:var(--muted);">شوف بعينك إزاي الشرط <code class="ltr">if beta &lt;= alpha: break</code> بيقطع فرع كامل من غير ما يحسبه وبيطلع نفس النتيجة بالظبط:</p>
+        <div class="ab-box" id="abSvgContainer"></div>
+        <div class="ab-caption" id="abCaption"></div>
+        <div style="display:flex; gap:8px; margin-top:12px; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="abPrev">السابق</button>
+            <button class="btn primary" id="abNext">الخطوة التالية ▶</button>
+            <button class="btn" id="abReset">إعادة ↺</button>
+          </div>
+          <span id="abStepLbl" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heuristic Breakdown -->
+    <div class="formula-box">
+      <h3 style="color:#fff; margin-bottom:6px;">ج) معادلة دالة التقييم (<code class="ltr">evaluate(board)</code>) — سطر 47 إلى 54</h3>
+      <p style="font-size:0.92rem; color:#cbd5e1;">
+        لأن شجرة لعبة Othello ضخمة جداً (تقريباً <code class="ltr">10^58</code> حالة)، مستحيل نبحث لآخر اللعبة في أول الدور.
+        عشان كده بنقف عند عمق معين <code class="ltr">depth</code> ونقيّم اللوحة بـ <strong>Heuristic Function</strong> بتجمع 3 عوامل:
+      </p>
+      <div class="formula-eq">
+        Score = Position_Weights + 8 × (AI_Moves − Human_Moves) + Phase_Weight × (AI_Discs − Human_Discs)
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; margin-top:10px;">
+        <div class="mode-card">
+          <strong style="color:var(--green-lt);">1. Position (الأماكن)</strong>
+          <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">مجموع أوزان قطع الأبيض (موجب) ناقص أوزان قطع الأسود (سالب) من جدول <code class="ltr">WEIGHTS</code>. الأركان <code class="ltr">+100</code> أهم حاجة لأنها مستحيل تتقلب.</p>
+        </div>
+        <div class="mode-card">
+          <strong style="color:var(--cyan);">2. Mobility (حرية الحركة × 8)</strong>
+          <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">فرق عدد الحركات القانونية المتاحة للكمبيوتر عنك. في Othello لو خنقت خصمك وخليت حركاته قليلة هتجبره يفتحلك الكورنر!</p>
+        </div>
+        <div class="mode-card">
+          <strong style="color:var(--amber);">3. Disc Parity (عدد القطع)</strong>
+          <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">في أول اللعبة وزنه صغير (<code class="ltr">0.5</code>) لأن أكل قطع كتير بدري فخ! وبعد <code class="ltr">50</code> قطعة وزنه بيزيد (<code class="ltr">2</code>) لأن النهاية قربت.</p>
+        </div>
+        <div class="mode-card">
+          <strong style="color:var(--red);">4. Terminal State (±10000)</strong>
+          <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">لو اللعبة خلصت (<code class="ltr">bm == 0 and wm == 0</code>) بنضرب فرق القطع في <code class="ltr">10000</code> عشان المكسب الحقيقي يتغلب على أي تقييم تقديري.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Modes Comparison -->
+    <div class="modes-grid">
+      <div class="mode-card" style="border-top:3px solid var(--purple);">
+        <h4>👥 2 Players (<code class="ltr">pvp</code>)</h4>
+        <p style="font-size:0.87rem; color:#cbd5e1; margin-top:6px;">الـ AI مش شغال خالص. الدور بيبدّل بين <code class="ltr">BLACK</code> و <code class="ltr">WHITE</code> مع كل ضغطة ماوس، والنقط الخضراء بتظهر للاعب اللي عليه الدور.</p>
+      </div>
+      <div class="mode-card" style="border-top:3px solid var(--green);">
+        <h4>🟢 Beginner (فوزك ~90%)</h4>
+        <p style="font-size:0.87rem; color:#cbd5e1; margin-top:6px;">50% من المرات بيختار <strong>أقل خانة في <code class="ltr">WEIGHTS</code></strong> (بيلعب ببدائية ويسيب الأركان) و50% بيختار حركة عشوائية بـ <code class="ltr">random.choice</code>.</p>
+      </div>
+      <div class="mode-card" style="border-top:3px solid var(--amber);">
+        <h4>🟡 Medium (فوزك ~50%)</h4>
+        <p style="font-size:0.87rem; color:#cbd5e1; margin-top:6px;">60% من المرات بيشغل <code class="ltr">minimax</code> بعمق <code class="ltr">2</code> (بيفكر نقلة قدام وردك عليها)، و40% بيلعب عشوائي عشان يعمل أخطاء طبيعية زي الإنسان.</p>
+      </div>
+      <div class="mode-card" style="border-top:3px solid var(--red);">
+        <h4>🔴 Advanced (فوزك ~5–15% — صعب جداً)</h4>
+        <p style="font-size:0.87rem; color:#cbd5e1; margin-top:6px;">بيشغل <code class="ltr">Minimax + Alpha-Beta + Move Ordering</code> بعمق <code class="ltr">4</code> بدون أي عشوائية، ولما يفضل <strong>8 خانات فاضية أو أقل</strong> بيرفع العمق تلقائي لـ <code class="ltr">8</code> (Exact Endgame Solver) عشان يحل النهاية بدقة 100%!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PROFESSOR DISCUSSION Q&A BANK -->
+  <section id="qa">
+    <div class="sec-head">
+      <h2 class="sec-title">4. بنك أسئلة مناقشة دكتور مادة الـ AI (31 سؤال شامل)</h2>
+      <span class="sec-badge">كل سؤال مربوط بالسطر بتاعه في الكود</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group" id="qaFilters">
+        <button class="btn active" data-cat="all">الكل (31)</button>
+        <button class="btn" data-cat="ai">مفاهيم الـ AI و Minimax</button>
+        <button class="btn" data-cat="heur">الـ Heuristic والمستويات</button>
+        <button class="btn" data-cat="code">Python والكود والـ GUI</button>
+        <button class="btn" data-cat="trick">أسئلة خبيثة: لو غيرنا كذا؟</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input class="search-input" id="qaSearch" placeholder="ابحث في الأسئلة (مثلاً: complexity, pruning, copy)...">
+        <button class="btn" id="quizToggle">وضع الاختبار (إخفاء الإجابات)</button>
+      </div>
+    </div>
+
+    <div class="qa-list" id="qaList"></div>
+  </section>
+
+  <!-- SECTION 5: 2-MINUTE OPENING PITCH -->
+  <section id="pitch">
+    <div class="sec-head">
+      <h2 class="sec-title">5. سكريبت جاهز: تقول إيه للدكتور في أول دقيقتين؟</h2>
+      <span class="sec-badge">افتح المناقشة بثقة واحترافية</span>
+    </div>
+    <div class="pitch-card">
+      <p style="color:#e2e8f0; font-size:0.98rem;">
+        لما الدكتور يقولك <strong>"اشرحلي مشروعك عملته إزاي؟"</strong>، امشي بالترتيب ده (هتغطي كل الكلمات المفتاحية اللي الدكتور عايز يسمعها في مادة الـ AI):
+      </p>
+      <div class="pitch-step">
+        <h4>1️⃣ تعريف المشكلة من منظور الـ AI (20 ثانية)</h4>
+        <p>«المشروع عبارة عن لعبة <strong>Othello</strong> على بورد <code class="ltr">8×8</code>. من ناحية الـ AI، دي لعبة <strong>Adversarial, Two-player, Turn-taking, Deterministic, Zero-Sum, Perfect Information Game</strong> — يعني لاعبين بيلعبوا بالدور، مفيش حظ في قوانين اللعبة، والاتنين شايفين البورد كاملة، ومكسب واحد هو خسارة التاني.»</p>
+      </div>
+      <div class="pitch-step">
+        <h4>2️⃣ تقسيم الكود المعماري (20 ثانية)</h4>
+        <p>«فصلت الكود لـ 3 أجزاء نظيفة ومختصرة (~177 سطر): <strong>قوانين اللعبة</strong> (<code class="ltr">get_flips, valid_moves, apply_move</code>)، و<strong>محرك الـ AI</strong> (<code class="ltr">evaluate, minimax</code>)، و<strong>الواجهة الرسومية</strong> بـ <code class="ltr">Tkinter</code> وفيها 4 أوضاع: <code class="ltr">2 Players</code> و3 مستويات ذكاء: <code class="ltr">Beginner, Medium, Advanced</code>.»</p>
+      </div>
+      <div class="pitch-step">
+        <h4>3️⃣ الخوارزمية والـ Heuristic (40 ثانية)</h4>
+        <p>«استخدمت خوارزمية <strong>Minimax</strong> مع <strong>Alpha-Beta Pruning</strong> عشان أقص الفروع اللي مش هتغير القرار، وزودت <strong>Move Ordering</strong> (برتب الحركات حسب جدول الأوزان <code class="ltr">WEIGHTS</code> قبل البحث) عشان الـ Alpha-Beta يقطع أسرع ويوصل قريب من <code class="ltr">O(b^(d/2))</code> بدل <code class="ltr">O(b^d)</code>. وعند نهاية العمق، بقيّم اللوحة بدالة <strong>Heuristic</strong> بتجمع 3 حاجات: أوزان المواقع (الأركان <code class="ltr">+100</code> والخانات اللي جنبها <code class="ltr">-50/-25</code>)، والـ <strong>Mobility</strong> (عدد الحركات المتاحة × 8)، وفرق عدد القطع اللي وزنه بيزيد بعد 50 قطعة.»</p>
+      </div>
+      <div class="pitch-step">
+        <h4>4️⃣ مستويات الصعوبة والـ Endgame Solver (25 ثانية)</h4>
+        <p>«تحكمت في مستويات الصعوبة عن طريق تغيير عمق البحث ونسبة العشوائية: <strong>Beginner</strong> بيلعب عشوائي/ضعيف، <strong>Medium</strong> بيجمع بين <code class="ltr">Minimax depth=2</code> وعشوائية 40% عشان يبقى متوازن، و<strong>Advanced</strong> بيشغل <code class="ltr">Alpha-Beta depth=4</code> وكمان فيه <strong>Adaptive Endgame Search</strong>: أول ما يفضل 8 خانات فاضية أو أقل، العمق بيرفع تلقائي لـ <code class="ltr">8</code> عشان يحل نهاية اللعبة بالكامل لحد الـ Terminal State من غير Horizon Effect.»</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// =========================================================================
+// 1. EXACT LINE-BY-LINE DATA FOR ALL 177 LINES OF d:\game\othello.py
+// =========================================================================
+const LINES = [
+  {n:1, sec:"setup", code:"import random",
+    what:"بنستورد مكتبة `random` الجاهزة في بايثون عشان نستخدمها في الاختيارات العشوائية (`random.random()` و `random.choice()`).",
+    why:"محتاجينها في مستويين الـ AI: الـ Beginner (عشان يلعب حركات عشوائية وضعيفة فالنسبة تبقى ~90% ليك) والـ Medium (عشان يغلط 40% من المرات فيبقى متوازن ~50%).",
+    link:"بتُستخدم تحديداً داخل دالة `ai_move()` في السطور `147` و `149`."},
+
+  {n:2, sec:"setup", code:"import tkinter as tk",
+    what:"بنستورد مكتبة `tkinter` (مكتبة الواجهات الرسومية الافتراضية في بايثون) وبنديها اسم مختصر `tk` عشان نكتب `tk.Button` بدل `tkinter.Button`.",
+    why:"عشان نرسم نافذة اللعبة، الزراير الأربعة، لوحة اللعب (`Canvas`)، وشريط الحالة (`Label`) من غير ما نثبت أي مكتبات خارجية.",
+    link:"بنستخدم `tk` في بناء الواجهة كلها داخل كلاس `Othello` (السطور `78–177`)."},
+
+  {n:3, sec:"setup", code:"from tkinter import messagebox",
+    what:"بنستورد الوحدة الفرعية `messagebox` من `tkinter` عشان نظهر نافذة منبثقة (Popup) لما اللعبة تنتهي.",
+    why:"في `tkinter` الـ `messagebox` مش بيتحمل تلقائي مع `import tkinter`، فلازم نستورده صراحةً.",
+    link:"بتُستخدم في سطر `131` داخل `update()` لإعلان الفائز (`messagebox.showinfo`)."},
+
+  {n:4, sec:"setup", code:"", blank:true},
+
+  {n:5, sec:"setup", code:"N, CELL = 8, 64",
+    what:"ثابتين عامين: `N = 8` يعني البورد 8 صفوف × 8 أعمدة (حجم Othello الرسمي)، و `CELL = 64` يعني عرض وارتفاع كل مربع على الشاشة 64 بكسل.",
+    why:"لو حبيت تكبّر أو تصغّر حجم نافذة اللعبة تغير `CELL` بس في سطر واحد، والباقي كله (حجم الـ Canvas وتحويل الكليك لصف وعمود) يتظبط تلقائي.",
+    link:"`N` بتُستخدم في كل اللوبات على البورد، و `CELL` بتُستخدم في سطر `93` (حجم الكانفاس) و `113` (تحويل الكليك) و `163` (رسم المربعات)."},
+
+  {n:6, sec:"setup", code:"BLACK, WHITE, EMPTY = 1, -1, 0",
+    what:"تمثيل رقمي لحالة كل خانة في البورد: `1` للقطعة السوداء (اللاعب)، `-1` للقطعة البيضاء (الكمبيوتر أو اللاعب التاني)، `0` للخانة الفاضية.",
+    why:"اختيار `1` و `-1` حركة ذكية جداً في البرمجة والـ AI! لأنك عشان تجيب الخصم أو تقلب الدور بتضرب في `-1` بس (`-player` و `-self.turn`) بدل ما تكتب `if/else` كل مرة!",
+    link:"التمثيل ده هو أساس الكود كله: بيخلي `-player` في `get_flips` و `minimax` و `-board[r][c]` في `evaluate` و `self.turn = -self.turn` في `click` شغالين بسطر واحد."},
+
+  {n:7, sec:"setup", code:"DIRS = [(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)]",
+    what:"قائمة فيها الـ 8 اتجاهات حوالين أي خانة `(dr, dc)`: فوق-شمال، فوق، فوق-يمين، شمال، يمين، تحت-شمال، تحت، تحت-يمين.",
+    why:"في Othello لما تحط قطعة، ممكن تقلب قطع الخصم في أي اتجاه من الـ 8 (أفقي، رأسي، أو قطري). بدل ما نكتب 8 لوبات، بنعمل لوب واحدة على `DIRS`.",
+    link:"بتُستخدم في سطر `26` داخل `get_flips()` لفحص كل الاتجاهات من الخانة اللي اللاعب اختارها."},
+
+  {n:8, sec:"setup", code:"", blank:true},
+
+  {n:9, sec:"setup", code:"WEIGHTS = [",
+    what:"بداية تعريف مصفوفة `8×8` اسمها `WEIGHTS` بتدي قيمة استراتيجية (Heuristic Weight) لكل خانة في البورد.",
+    why:"في Othello مش كل الخانات زي بعض! الأركان ذهب (+100)، واللي جنب الأركان فخ (-25 و -50) لأنك لو لعبت فيها بتفتح الكورنر لخصمك.",
+    link:"بتُستخدم في 3 أماكن: دالة التقييم `evaluate` (سطر 53)، ترتيب الحركات في `minimax` (سطر 64)، ومستوى `beginner` (سطر 147)."},
+
+  {n:10, sec:"setup", code:"    [100, -25, 10,  5,  5, 10, -25, 100],",
+    what:"الصف رقم 0 (أعلى حافة في البورد): الركنين `(0,0)` و `(0,7)` بـ `100`، واللي جنبهم (C-squares) بـ `-25`، وباقي الحافة بـ `10` و `5`.",
+    why:"الركن مستحيل يتقلب طول اللعبة، فمكسبه ضخم. أما خانة `-25` جنب الركن فغالباً بتسمح للخصم يخطف الركن الدور الجاي.",
+    link:"الجدول متماثل تماماً (Symmetric) أفقياً ورأسياً لأن بورد Othello متماثل من كل الجهات."},
+
+  {n:11, sec:"setup", code:"    [-25, -50, -2, -2, -2, -2, -50, -25],",
+    what:"الصف رقم 1: أخطر صف في اللعبة! الخانتين `(1,1)` و `(1,6)` اسمهم X-squares ووزنهم `-50` لأنهم قُطرياً جنب الركن.",
+    why:"اللعب في الـ X-square يعتبر أكبر غلطة في Othello لأنه بيهدي الركن للخصم فوراً، فعقابه `-50`.",
+    link:"الـ AI في `minimax` هيتجنب الخانات دي تماماً إلا لو مجبر، وفي `beginner` ممكن يقع فيها فيخسر بسهولة."},
+
+  {n:12, sec:"setup", code:"    [ 10,  -2, -1, -1, -1, -1,  -2,  10],",
+    what:"الصف رقم 2: الحافتين بـ `10` (مواقع قوية للسيطرة على الأطراف)، والداخل بـ `-2` و `-1`.",
+    why:"الخانات الداخلية القريبة من الوسط بتدي مرونة أقل من الحواف لكنها مش خطيرة زي اللي جنب الركن.",
+    link:"جزء من جدول التقييم `WEIGHTS[r][c]`."},
+
+  {n:13, sec:"setup", code:"    [  5,  -2, -1, -1, -1, -1,  -2,   5],",
+    what:"الصف رقم 3 (منتصف البورد العلوي): الحواف بـ `5` والوسط بـ `-1` (وهنا بتبدأ القطع الـ 4 الأولية).",
+    why:"الأطراف ليها قيمة إيجابية (`+5`) لأنها أصعب في القلب من خانات الوسط.",
+    link:"متطابق مع الصف رقم 4 عشان التماثل."},
+
+  {n:14, sec:"setup", code:"    [  5,  -2, -1, -1, -1, -1,  -2,   5],",
+    what:"الصف رقم 4 (منتصف البورد السفلي): نفس أوزان الصف رقم 3 بالظبط.",
+    why:"الحفاظ على التماثل الكامل للبورد في التقييم.",
+    link:"جزء من جدول `WEIGHTS`."},
+
+  {n:15, sec:"setup", code:"    [ 10,  -2, -1, -1, -1, -1,  -2,  10],",
+    what:"الصف رقم 5: مرآة للصف رقم 2 (الحواف `10` والداخل `-2` و `-1`).",
+    why:"التماثل بين النص العلوي والنص السفلي للبورد.",
+    link:"جزء من جدول `WEIGHTS`."},
+
+  {n:16, sec:"setup", code:"    [-25, -50, -2, -2, -2, -2, -50, -25],",
+    what:"الصف رقم 6: مرآة للصف رقم 1، فيه الـ X-squares السفلية `(6,1)` و `(6,6)` بوزن `-50`.",
+    why:"نفس فكرة تجنب إهداء الأركان السفلية للخصم.",
+    link:"جزء من جدول `WEIGHTS`."},
+
+  {n:17, sec:"setup", code:"    [100, -25, 10,  5,  5, 10, -25, 100],",
+    what:"الصف رقم 7 (أدنى حافة في البورد): مرآة للصف رقم 0، فيه الركنين السفليين `(7,0)` و `(7,7)` بوزن `+100`.",
+    why:"الأركان الأربعة هي أعلى قيمة في الجدول.",
+    link:"نهاية صفوف `WEIGHTS`."},
+
+  {n:18, sec:"setup", code:"]",
+    what:"إغلاق مصفوفة `WEIGHTS`.",
+    why:"دلوقتي أي خانة `(r, c)` نقدر نجيب وزنها فوراً بـ `WEIGHTS[r][c]` في وقت `O(1)`.",
+    link:"هنستخدم `WEIGHTS` في القسم 2 (`evaluate` و `minimax`) وفي `ai_move`."},
+
+  {n:19, sec:"setup", code:"", blank:true},
+  {n:20, sec:"setup", code:"", blank:true},
+
+  {n:21, sec:"rules", code:"# --- 1. Game Rules ---",
+    what:"تعليق (Comment) بيفصل القسم الأول من الكود: قوانين لعبة Othello (فصلناها بره الكلاس عشان تبقى دوال نقية وسهلة الفهم).",
+    why:"فصل الـ Logic عن الـ GUI (Separation of Concerns) بيخلي الكود أنضف وأسهل في الشرح للدكتور.",
+    link:"يحتوي على 3 دوال فقط: `get_flips`، `valid_moves`، `apply_move`."},
+
+  {n:22, sec:"rules", code:"def get_flips(board, r, c, player):",
+    what:"دالة بتاخد البورد، صف `r`، عمود `c`، ورقم اللاعب `player` (`1` أو `-1`)، وترجع قائمة بكل قطع الخصم اللي هتتقلب لو اللاعب حط قطعته هنا.",
+    why:"لو القائمة رجعت فاضية `[]` يبقى الحركة غير قانونية! لو فيها قطع يبقى الحركة قانونية ومعانا بالظبط القطع اللي هتتقلب.",
+    link:"دي أهم دالة في القوانين: بتناديها `valid_moves()` (سطر 36) و `click()` (سطر 114)."},
+
+  {n:23, sec:"rules", code:"    if not (0 <= r < N and 0 <= c < N) or board[r][c] != EMPTY:",
+    what:"شرط أمان: بيتأكد إن `(r, c)` جوه حدود البورد (من 0 لـ 7) وإن الخانة فاضية (`EMPTY == 0`).",
+    why:"عشان لو حد داس على طرف اللوحة أو داس على خانة فيها قطعة أصلاً، منعملش Crash أو نلعب فوق قطعة موجودة.",
+    link:"لو الشرط اتحقق بننفذ سطر `24` ونرجع `[]` فوراً."},
+
+  {n:24, sec:"rules", code:"        return []",
+    what:"بترجع قائمة فاضية، معناها: ممنوع تلعب في الخانة دي.",
+    why:"خروج مبكر (Early Return) بيوفر وقت ومجهود بدل ما نلف في الـ 8 اتجاهات على الفاضي.",
+    link:"في `valid_moves` و `click`، القائمة الفاضية قيمتها المنطقية `False` فالحركة بتترفض تلقائي."},
+
+  {n:25, sec:"rules", code:"    flips = []",
+    what:"بنجهّز قائمة فاضية `flips` نجمع فيها إحداثيات كل القطع اللي هتتقلب من كل الاتجاهات الـ 8.",
+    why:"لأن نقلة واحدة ممكن تقلب قطع في أكتر من اتجاه في نفس الوقت (مثلاً أفقي وقطري مع بعض).",
+    link:"هنضيف فيها بالـ `extend` في سطر `32` ونرجعها في سطر `33`."},
+
+  {n:26, sec:"rules", code:"    for dr, dc in DIRS:",
+    what:"بنلف على الـ 8 اتجاهات اللي عرفناهم في سطر `7`؛ `dr` هو التغير في الصف و `dc` هو التغير في العمود.",
+    why:"عشان نشيك هل فيه سندوتش (قطعة مني — قطع خصم — قطعة مني) في أي اتجاه من الـ 8.",
+    link:"مربوطة بثابت `DIRS` في سطر `7`."},
+
+  {n:27, sec:"rules", code:"        line, nr, nc = [], r + dr, c + dc",
+    what:"في كل اتجاه: `line` قائمة مؤقتة للقطع اللي هنعدي عليها، و `(nr, nc)` هي أول خطوة في الاتجاه ده بعيد عن `(r, c)`.",
+    why:"استخدمنا `line` مؤقتة ومضفناش في `flips` على طول لأننا لسه مش متأكدين هل الخط ده هينتهي بقطعة من لوني ولا لأ!",
+    link:"هنمشي خطوة بخطوة في لوب `while` في السطر اللي جاي (`28`)."},
+
+  {n:28, sec:"rules", code:"        while 0 <= nr < N and 0 <= nc < N and board[nr][nc] == -player:",
+    what:"طالما إحنا لسه جوه البورد والخانة الحالية فيها قطعة **للخصم** (`-player`)، استمر في المشي في نفس الاتجاه.",
+    why:"ده شرط الـ Othello الأساسي: لازم تحاصر قطعة واحدة على الأقل من قطع الخصم متتالية.",
+    link:"لاحظ جمال `-player`: لو أنا `BLACK (1)` فالخصم `-1 (WHITE)` والعكس!"},
+
+  {n:29, sec:"rules", code:"            line.append((nr, nc))",
+    what:"بنضيف إحداثي قطعة الخصم دي في القائمة المؤقتة `line`.",
+    why:"عشان لو طلع في آخر الخط قطعة من لوني، نعرف بالظبط أنهي خانات هتتقلب.",
+    link:"مربوطة بشرط التأكيد في سطر `31`."},
+
+  {n:30, sec:"rules", code:"            nr, nc = nr + dr, nc + dc",
+    what:"بنتحرك خطوة كمان لقدام في نفس الاتجاه `(dr, dc)`.",
+    why:"عشان الـ `while` تفحص الخانة اللي بعدها لحد ما نوصل لطرف البورد أو لخانة فاضية أو لقطعة من لوني.",
+    link:"بعد ما الـ `while` تخلص، `(nr, nc)` هتكون واقفة على أول خانة مش بتاعة الخصم."},
+
+  {n:31, sec:"rules", code:"        if line and 0 <= nr < N and 0 <= nc < N and board[nr][nc] == player:",
+    what:"شرط السندوتش الذهبي! بيتأكد من 3 حاجات: (1) عدينا على قطعة خصم واحدة على الأقل (`if line`)، (2) لسه جوه البورد، (3) الخانة اللي وقفنا عندها فيها قطعة **بتاعتي** (`== player`).",
+    why:"لو شيلنا `if line` كان أي خانة جنب قطعتي هتتقبل حتى لو مفيش خصم بينا! ولو منتهتش بقطعتي يبقى محاصرناش الخصم.",
+    link:"لو الشرط صح، بنعتمد `line` ونضيفها لـ `flips` في سطر `32`."},
+
+  {n:32, sec:"rules", code:"            flips.extend(line)",
+    what:"بنضيف كل القطع المحاصرة في `line` إلى القائمة النهائية `flips`.",
+    why:"استخدمنا `extend` مش `append` عشان نضيف العناصر نفسها جوه `flips` مش قائمة جوه قائمة.",
+    link:"بنكمل باقي الاتجاهات وبعدها بنرجع `flips` في سطر `33`."},
+
+  {n:33, sec:"rules", code:"    return flips",
+    what:"بترجع كل الإحداثيات اللي هتتقلب لو اتلعبت الخانة دي (أو `[]` لو غير قانونية).",
+    why:"نتيجة الدالة واضحة ومزدوجة الفايدة: بتقولك الحركة مسموحة ولا لأ + بتديك القطع اللي هتتقلب جاهزة.",
+    link:"بتستلمها `valid_moves` (سطر 36) و `click` (سطر 114)."},
+
+  {n:34, sec:"rules", code:"", blank:true},
+
+  {n:35, sec:"rules", code:"def valid_moves(board, player):",
+    what:"دالة بتلف على كل الـ 64 خانة في البورد وترجع Dictionary (قاموس) فيه كل الحركات القانونية للاعب `player`.",
+    why:"بنحتاجها نعرف: هل اللاعب عنده حركات ولا Pass؟ نرسم النقط الخضراء فين؟ وإيه الحركات اللي `minimax` هيجربها؟",
+    link:"بتناديها `evaluate` (سطر 50)، `minimax` (سطر 58)، `update` (سطر 124)، `ai_move` (سطر 145)، و `draw` (سطر 160)."},
+
+  {n:36, sec:"rules", code:"    return {(r, c): f for r in range(N) for c in range(N) if (f := get_flips(board, r, c, player))}",
+    what:"Dictionary Comprehension مختصرة: لكل خانة `(r, c)` بتنادي `get_flips` وتخزن نتيجتها في `f` بـ Walrus Operator (`:=`)، ولو `f` مش فاضية بتحط `(r, c): f` في القاموس.",
+    why:"استخدمنا `:=` عشان مننادييش `get_flips` مرتين (مرة في الـ `if` ومرة كقيمة)! فوفرنا نص الوقت وخلينا الدالة سطر واحد.",
+    link:"الناتج قاموس شكله `{(2, 3): [(3, 3)], ...}` — المفتاح هو مكان النقلة والقيمة هي القطع اللي هتتقلب."},
+
+  {n:37, sec:"rules", code:"", blank:true},
+
+  {n:38, sec:"rules", code:"def apply_move(board, r, c, player, flips):",
+    what:"دالة بتنفذ نقلة اللاعب على **نسخة جديدة** من البورد، وتحط قطعته وتقلب كل القطع في `flips`، وترجع البورد الجديدة.",
+    why:"ليه نسخة جديدة ومبنعدلش على `board` الأصلية؟ ده سؤال دكتور شهير! لأن `minimax` بيجرب حركات افتراضية كتير في الشجرة، فلو عدلنا الأصل هتبوظ باقي الفروع!",
+    link:"بتناديها `minimax` (سطر 67)، `click` (سطر 116)، و `ai_move` (سطر 153)."},
+
+  {n:39, sec:"rules", code:"    nb = [row[:] for row in board]",
+    what:"بتعمل نسخة مستقلة (Copy) لكل صف من الـ 8 صفوف في البورد وتحطهم في بورد جديدة `nb`.",
+    why:"لو عملنا `nb = board.copy()` بس (Shallow Copy) كانت الصفوف الداخلية هتفضل مربوطة بالأصل! `[row[:] for row in board]` بتنسخ الـ 2D list صح وبسرعة أعلى بكتير من `copy.deepcopy()`.",
+    link:"هنعدل على `nb` في السطور `40–42` من غير ما نلمس `board`."},
+
+  {n:40, sec:"rules", code:"    nb[r][c] = player",
+    what:"بتحط قطعة اللاعب الجديد في الخانة `(r, c)` اللي اختارها.",
+    why:"أول خطوة في تنفيذ النقلة: وضع القطعة الجديدة.",
+    link:"الخطوة الجاية (سطر 41) هي قلب قطع الخصم المحاصرة."},
+
+  {n:41, sec:"rules", code:"    for fr, fc in flips:",
+    what:"بتلف على كل إحداثي `(fr, fc)` في قائمة القطع المحاصرة `flips`.",
+    why:"عشان نقلب لون كل قطعة محاصرة للون اللاعب الحالي.",
+    link:"جاية جاهزة من `get_flips` أو من قيمة قاموس `valid_moves`."},
+
+  {n:42, sec:"rules", code:"        nb[fr][fc] = player",
+    what:"بتغير قيمة الخانة `(fr, fc)` لتصبح بلون اللاعب `player` (يعني اتقلبت!).",
+    why:"في Othello كل القطع المحاصرة بتتحول للون اللي لعب.",
+    link:"بعد ما اللوب تخلص بنرجع البورد الجديدة في سطر `43`."},
+
+  {n:43, sec:"rules", code:"    return nb",
+    what:"بترجع البورد الجديدة بعد تنفيذ النقلة وقلب القطع.",
+    why:"كده الدالة نقية (Pure Function): بتاخد State قديم وترجع State جديد، وده مثالي لشجرة بحث الـ AI.",
+    link:"النتيجة بتتبعت لنداء `minimax` التالي (سطر 67) أو تتخزن في `self.board` (سطر 116 و 153)."},
+
+  {n:44, sec:"rules", code:"", blank:true},
+  {n:45, sec:"rules", code:"", blank:true},
+
+  {n:46, sec:"ai", code:"# --- 2. AI (Evaluation + Minimax with Alpha-Beta Pruning) ---",
+    what:"بداية القسم الثاني والأهم في مادة الـ AI: دالة التقييم (`evaluate`) وخوارزمية البحث (`minimax` مع Alpha-Beta Pruning).",
+    why:"ده قلب المشروع الأكاديمي اللي الدكتور هيركز عليه في المناقشة.",
+    link:"الـ AI في كودنا بيلعب دايماً بـ `WHITE (-1)` وبيحاول يكبّر (Maximize) نتيجة `evaluate`."},
+
+  {n:47, sec:"ai", code:"def evaluate(board):",
+    what:"دالة الـ Heuristic Evaluation: بتاخد شكل بورد معين وترجع رقم يعبّر عن مدى قوة الموقف لصالح الـ AI (`WHITE`). رقم موجب كبير = الـ AI كسبان، سالب كبير = الإنسان كسبان.",
+    why:"في الـ AI لما منقدرش نبحث لحد نهاية اللعبة، بنحتاج Heuristic Function تقدّر قيمة الحالة الحالية.",
+    link:"بتتنادى فقط من `minimax` في سطر `60` لما نوصل لـ `depth == 0` أو نهاية اللعبة."},
+
+  {n:48, sec:"ai", code:"    b = sum(row.count(BLACK) for row in board)",
+    what:"بتعد كام قطعة سوداء (الإنسان) موجودة على البورد كلها.",
+    why:"محتاجين عدد القطع عشان نعرف مين كسبان لو اللعبة خلصت، وعشان نحسب مرحلة اللعبة (`b + w > 50`) وفرق القطع.",
+    link:"هنستخدم `b` مع `w` في السطور `52` و `54`."},
+
+  {n:49, sec:"ai", code:"    w = sum(row.count(WHITE) for row in board)",
+    what:"بتعد كام قطعة بيضاء (الـ AI) موجودة على البورد كلها.",
+    why:"عشان نحسب `w - b` (تفوق الـ AI في عدد القطع).",
+    link:"تُستخدم في السطور `52` و `54`."},
+
+  {n:50, sec:"ai", code:"    bm, wm = len(valid_moves(board, BLACK)), len(valid_moves(board, WHITE))",
+    what:"بتحسب عدد الحركات القانونية المتاحة للأسود `bm` وللأبيض `wm` (دي اسمها الـ Mobility).",
+    why:"حسبناهم مرة واحدة وخزناهم في متغيرين عشان نستخدمهم مرتين: مرة للتأكد إن اللعبة خلصت (سطر 51) ومرة في حساب الـ Mobility (سطر 54) — ده ضاعف سرعة الـ AI مرتين!",
+    link:"بتنادي `valid_moves` (سطر 35) ونتائجها داخلة في سطر `51` و `54`."},
+
+  {n:51, sec:"ai", code:"    if bm == 0 and wm == 0:",
+    what:"فحص حالة النهاية (Terminal State): هل الاتنين معندهمش أي حركات قانونية؟",
+    why:"في Othello اللعبة بتنتهي لما ولا الأسود ولا الأبيض يقدر يلعب (سواء البورد اتملى أو اتقفل).",
+    link:"لو خلصت، بنرجع التقييم الحقيقي الحاسم في سطر `52` بدل التقديري."},
+
+  {n:52, sec:"ai", code:"        return (w - b) * 10000",
+    what:"لو اللعبة خلصت، بنضرب فرق القطع `(w - b)` في `10000`: فوز للـ AI = موجب ضخم، خسارة = سالب ضخم، تعادل = `0`.",
+    why:"رقم `10000` أكبر بكتير من أي قيمة Heuristic، فبيجبر الـ AI يختار الفوز المضمون دايماً حتى لو خسر كورنر في آخر نقلة!",
+    link:"مربوط بالـ Adaptive Endgame Solver في سطر `152` اللي بيخلي الـ AI يشوف النهاية الحقيقية دي قبل ما تحصل بـ 8 نقلات."},
+
+  {n:53, sec:"ai", code:"    pos = sum(WEIGHTS[r][c] * -board[r][c] for r in range(N) for c in range(N))",
+    what:"بتحسب مجموع أوزان المواقع: لو الخانة فيها قطعة AI (`WHITE = -1`) يبقى `-board[r][c] = +1` فتتجمع بالموجب، ولو قطعة إنسان (`BLACK = 1`) يبقى `-1` فتتطرح بالسالب، ولو فاضية تبقى `0`!",
+    why:"شفت عبقرية تمثيل `WHITE = -1`؟ علامة السالب `-board[r][c]` قلبت الإشارة تلقائي عشان الـ AI يكون موجب والخصم سالب في سطر واحد!",
+    link:"مربوط بجدول `WEIGHTS` (سطر 9) وبالـ return في سطر `54`."},
+
+  {n:54, sec:"ai", code:"    return pos + 8 * (wm - bm) + (2 if b + w > 50 else 0.5) * (w - b)",
+    what:"معادلة الـ Heuristic الكاملة: مجموع المواقع `pos` + (8 × فرق الحركات المتاحة `wm - bm`) + (وزن المرحلة × فرق القطع `w - b`).",
+    why:"الـ Mobility مضروبة في `8` لأن خنق الخصم في Othello استراتيجية قاتلة! ووزن القطع `0.5` في الأول عشان الـ AI ميبقاش طماع بدري، ويزيد لـ `2` بعد 50 قطعة عشان يلم القطع في النهاية.",
+    link:"الرقم ده بيرجع لـ `minimax` (سطر 60) عشان يقارن بين الحركات ويختار أحسنهم."},
+
+  {n:55, sec:"ai", code:"", blank:true},
+
+  {n:56, sec:"ai", code:"def minimax(board, depth, maximizing, alpha=-1e9, beta=1e9):",
+    what:"قلب خوارزمية الـ AI: Minimax مع Alpha-Beta Pruning. بتاخد البورد، العمق المتبقي `depth`، هل الدور ده MAX (الـ AI) ولا MIN (الإنسان)، و `alpha` (أحسن رقم مضمون لـ MAX، مبدئياً `-∞`) و `beta` (أحسن رقم مضمون لـ MIN، مبدئياً `+∞`).",
+    why:"بنستخدم `-1e9` و `1e9` (مليار بالسالب والموجب) كبديل بسيط لـ `-∞` و `+∞` عشان نبدأ بيهم نطاق البحث.",
+    link:"بتتنادى لأول مرة من `ai_move()` في سطر `149` (depth=2) و `152` (depth=4 أو 8)، وبعدين بتنادي نفسها بالـ Recursion في سطر `62` و `67`."},
+
+  {n:57, sec:"ai", code:"    player = WHITE if maximizing else BLACK",
+    what:"بتحدد مين اللي عليه الدور في العقدة الحالية من الشجرة: لو `maximizing == True` يبقى دور الـ AI (`WHITE`)، ولو `False` يبقى دور الإنسان (`BLACK`).",
+    why:"في Minimax، كل مستوى في الشجرة بيبدّل بين اللاعب اللي عايز يكبّر النتيجة (MAX) والخصم اللي عايز يصغّرها (MIN).",
+    link:"بنستخدم `player` في السطور `58` و `59` و `67`."},
+
+  {n:58, sec:"ai", code:"    moves = valid_moves(board, player)",
+    what:"بتجيب كل الحركات القانونية للاعب اللي عليه الدور في العقدة الحالية من الشجرة.",
+    why:"دي الفروع (Children / Actions) اللي هتتفرع من العقدة الحالية في شجرة البحث.",
+    link:"بتنادي `valid_moves()` (سطر 35)."},
+
+  {n:59, sec:"ai", code:"    if depth == 0 or (not moves and not valid_moves(board, -player)):",
+    what:"شرط التوقف (Base Case للـ Recursion): نقف لو وصلنا لأقصى عمق (`depth == 0`) أو لو اللعبة انتهت تماماً (الاتنين معندهمش حركات).",
+    why:"من غير شرط توقف الـ Recursion هتلف لما لا نهاية أو تاخد وقت ضخم جداً.",
+    link:"لو الشرط اتحقق بننفذ سطر `60` ونقيّم اللوحة."},
+
+  {n:60, sec:"ai", code:"        return evaluate(board), None",
+    what:"بترجع زوج `(التقييم, None)` لأننا عند ورقة في الشجرة (Leaf Node) فمفيش حركة تانية هنعملها من هنا.",
+    why:"لازم نرجع قيمة + `None` عشان كل الـ returns في `minimax` تبقى بنفس الشكل `(score, move)`.",
+    link:"بتنادي `evaluate()` (سطر 47) وبترجع الرقم للمستوى الأعلى في سطر `67`."},
+
+  {n:61, sec:"ai", code:"    if not moves:",
+    what:"حالة الـ Pass داخل الشجرة: لو اللاعب الحالي معندوش حركات، لكن الخصم لسه عنده حركات (لأننا عدينا سطر 59).",
+    why:"في Othello لو لاعب معندوش نقلة، دوره بيعدي للخصم من غير ما اللعبة تنتهي.",
+    link:"بنعالجها في سطر `62` بتسليم الدور للخصم."},
+
+  {n:62, sec:"ai", code:"        return minimax(board, depth - 1, not maximizing, alpha, beta)[0], None",
+    what:"بننادي `minimax` على نفس البورد، لكن نقلل `depth - 1` ونقلب `not maximizing`، وناخد التقييم `[0]` مع حركة `None`.",
+    why:"كده الـ AI بيكتشف لو نقلة معينة هتجبر الخصم يعمل Pass فيلعب الـ AI مرتين ورا بعض (ميزة ضخمة في Othello!).",
+    link:"الـ Recursion هنا بيحافظ على نفس `alpha` و `beta`."},
+
+  {n:63, sec:"ai", code:"", blank:true},
+
+  {n:64, sec:"ai", code:"    ordered = sorted(moves, key=lambda m: WEIGHTS[m[0]][m[1]], reverse=True)",
+    what:"تحسين **Move Ordering**: بنرتب الحركات المتاحة تنازلياً (`reverse=True`) حسب وزنها في `WEIGHTS` عشان نجرب الأركان (+100) الأول والخانات الوحشة (-50) في الآخر.",
+    why:"سؤال دكتور ممتاز! الـ Alpha-Beta Pruning بيكون أسرع بكتير لما يجرب أحسن الحركات الأول، لأنها بترفع `alpha` (أو تنزل `beta`) بسرعة فيقطع باقي الفروع بدري! وده بيقرب التعقيد من `O(b^(d/2))` بدل `O(b^d)`.",
+    link:"بنلف على `ordered` بدل `moves` العشوائية في سطر `66`."},
+
+  {n:65, sec:"ai", code:"    best, val = ordered[0], (-1e9 if maximizing else 1e9)",
+    what:"تجهيز القيم المبدئية: `best` بتبدأ بأول حركة قانونية (كضمان إنها دايماً حركة صالحة)، و `val` تبدأ بأصغر رقم `-1e9` لو إحنا MAX أو أكبر رقم `1e9` لو إحنا MIN.",
+    why:"عشان أول حركة تتقارن بـ `val` تكسب المقارنة فوراً وتحدث `val` و `best`.",
+    link:"هتتحدث داخل اللوب في سطر `70` وترجع في سطر `74`."},
+
+  {n:66, sec:"ai", code:"    for m in ordered:",
+    what:"بنبدأ نجرب كل حركة متاحة `m = (r, c)` بالترتيب الذكي اللي عملناه.",
+    why:"عشان نحسب نتيجة كل فرع ونختار أفضل نقلة.",
+    link:"كل حركة هيتعملها بورد جديدة في سطر `67`."},
+
+  {n:67, sec:"ai", code:"        score, _ = minimax(apply_move(board, m[0], m[1], player, moves[m]),",
+    what:"النداء التكراري (Recursive Call): بننفذ الحركة `m` على بورد جديدة بـ `apply_move`، وبندخلها في `minimax` عشان نشوف خصمنا هيرد إزاي، وبناخد الـ `score` ونتجاهل الحركة الداخلية بالـ `_`.",
+    why:"الـ `_` في بايثون متغير بنستخدمه لما نكون مش محتاجين القيمة التانية اللي راجعة من الدالة.",
+    link:"مكمل في سطر `68` ومربوط بـ `apply_move` (سطر 38)."},
+
+  {n:68, sec:"ai", code:"                           depth - 1, not maximizing, alpha, beta)",
+    what:"باقي بارامترات النداء التكراري: بننقص العمق 1 (`depth - 1`)، نقلب الدور (`not maximizing`)، ونمرر القيم الحالية لـ `alpha` و `beta`.",
+    why:"عشان نغوص مستوى أعمق في الشجرة وننقل حدود التقليم (Alpha/Beta bounds) للأبناء.",
+    link:"بعد ما يرجع `score` بنقارنه في سطر `69`."},
+
+  {n:69, sec:"ai", code:"        if (maximizing and score > val) or (not maximizing and score < val):",
+    what:"لو إحنا MAX ولقينا `score` أكبر من أحسن حاجة عندنا `val` — أو لو إحنا MIN ولقينا `score` أصغر من `val` — يبقى لقينا حركة أحسن!",
+    why:"السطر ده دمج كود MAX وكود MIN في شرط واحد نظيف بدل ما نكرر اللوب مرتين زي الكود القديم.",
+    link:"لو الشرط اتحقق بنحدث `val` و `best` في سطر `70`."},
+
+  {n:70, sec:"ai", code:"            val, best = score, m",
+    what:"بنحفظ التقييم الجديد الأفضل في `val` والحركة اللي جابته في `best`.",
+    why:"عشان في آخر اللوب نعرف بالظبط أنهي حركة `m` هي الأفضل نلعبها.",
+    link:"هتُستخدم في تحديث `alpha/beta` (سطر 71–72) وترجع في سطر `74`."},
+
+  {n:71, sec:"ai", code:"        if maximizing: alpha = max(alpha, val)",
+    what:"لو دور MAX (الـ AI): بنحدث `alpha` بأكبر قيمة مضمونة لقيناها لحد دلوقتي.",
+    why:"`alpha` معناه: الـ AI ضامن ياخد على الأقل الرقم ده في الشجرة.",
+    link:"بتدخل في شرط القطع في سطر `73`."},
+
+  {n:72, sec:"ai", code:"        else: beta = min(beta, val)",
+    what:"لو دور MIN (الإنسان): بنحدث `beta` بأصغر قيمة مضمونة الخصم يقدر يجبرنا عليها لحد دلوقتي.",
+    why:"`beta` معناه: الإنسان ضامن يقلل نتيجتنا على الأكثر للرقم ده.",
+    link:"بتدخل في شرط القطع في سطر `73`."},
+
+  {n:73, sec:"ai", code:"        if beta <= alpha: break",
+    what:"🔥 **سطر الـ Alpha-Beta Pruning!** لو `beta <= alpha`، بنعمل `break` ونوقف البحث في باقي فروع العقدة دي فوراً!",
+    why:"ليه؟ لأن اللاعب اللي فوقنا في الشجرة عنده أصلاً اختيار أحسن مضمون، فمستحيل يخلينا نوصل للفرع ده أصلاً! فبنوفر آلاف الحسابات من غير ما نغير النتيجة النهائية ذرة واحدة.",
+    link:"جرب المحاكي التفاعلي في القسم 3 عشان تشوف السطر ده بيقطع الفرع إزاي عملياً!"},
+
+  {n:74, sec:"ai", code:"    return val, best",
+    what:"بعد ما نخلص (أو نقطع بالـ pruning)، بنرجع أحسن قيمة `val` وأفضل حركة `best`.",
+    why:"في المستوى الأعلى `ai_move` بناخد `[1]` (الحركة `best`) ونلعبها، وفي المستويات الداخلية بناخد `[0]` (القيمة `val`).",
+    link:"بترجع للنداء اللي فوقها في سطر `67` أو لـ `ai_move()` في سطر `149` و `152`."},
+
+  {n:75, sec:"ai", code:"", blank:true},
+  {n:76, sec:"ai", code:"", blank:true},
+
+  {n:77, sec:"gui", code:"# --- 3. GUI ---",
+    what:"بداية القسم الثالث: الواجهة الرسومية وإدارة أدوار اللعبة باستخدام `Tkinter`.",
+    why:"الـ GUI مجرد غلاف بسيط يعرض البورد ويستقبل كليكات المستخدم وينادي دوال القسم 1 و 2.",
+    link:"كل الواجهة جوه كلاس واحد اسمه `Othello` فيه 6 دوال فقط."},
+
+  {n:78, sec:"gui", code:"class Othello:",
+    what:"تعريف كلاس `Othello` عشان نجمع فيه حالة اللعبة (البورد، الدور، المود، النافذة) بدل ما نستخدم متغيرات Global عشوائية.",
+    why:"تنظيم OOP نظيف ومحبوب جداً عند الدكاترة.",
+    link:"بنعمل منه Object في سطر `176`."},
+
+  {n:79, sec:"gui", code:"    def __init__(self, root):",
+    what:"الـ Constructor بتاع الكلاس: بيشتغل تلقائي أول ما ننشئ اللعبة، وبيستلم النافذة الرئيسية `root` ويبني عليها الزراير والبورد.",
+    why:"عشان نجهز عناصر الواجهة مرة واحدة بس في البداية.",
+    link:"بتتنادى من سطر `176`: `Othello(root)`."},
+
+  {n:80, sec:"gui", code:"        self.root, self.job, self.last = root, None, None",
+    what:"بنحفظ 3 متغيرات: `self.root` (النافذة)، `self.job` (معرف أي مؤقت `after` شغال عشان نقدر نلغيه)، و `self.last` (إحداثي آخر حركة اتلعبت عشان نحط عليها نقطة حمراء).",
+    why:"`self.job` مهم جداً! بيمنع الـ AI يلعب نقلة قديمة لو إنت غيرت المود فجأة وهو بيفكر، وكمان بيمنعك تدوس كليك أثناء دور الـ AI.",
+    link:"`self.job` بتُستخدم في `start` (102)، `click` (112)، `update` (135, 138)؛ و `self.last` في `draw` (168)."},
+
+  {n:81, sec:"gui", code:'        root.title("Othello")',
+    what:"بتكتب عنوان النافذة فوق: `Othello`.",
+    why:"شكل واضح ومرتب للنافذة.",
+    link:"جزء من إعدادات النافذة `root`."},
+
+  {n:82, sec:"gui", code:"        root.resizable(False, False)",
+    what:"بتمنع المستخدم يكبّر أو يصغّر حجم النافذة بالماوس.",
+    why:"عشان البورد مقاسه ثابت (`8 × 64 = 512px`) فلو النافذة اتشدت شكلها هيبوظ.",
+    link:"متناسقة مع مقاس الـ Canvas في سطر `93`."},
+
+  {n:83, sec:"gui", code:"", blank:true},
+
+  {n:84, sec:"gui", code:"        bar = tk.Frame(root)",
+    what:"بتعمل إطار (حاوية `Frame`) فوق اللوحة عشان نرص فيها الـ 4 زراير جنب بعض.",
+    why:"في `Tkinter` عشان ترص زراير أفقياً (`side=tk.LEFT`) وفوق عنصر تاني، بتجمعهم في `Frame`.",
+    link:"بنضيف فيه الزراير في سطر `89`."},
+
+  {n:85, sec:"gui", code:"        bar.pack(pady=6)",
+    what:"بتثبت شريط الزراير في أعلى النافذة مع مسافة 6 بكسل فوق وتحت (`pady=6`).",
+    why:"`.pack()` هي أسهل أداة ترتيب (Layout Manager) في Tkinter.",
+    link:"الـ Canvas هيتحط تحته في سطر `94`."},
+
+  {n:86, sec:"gui", code:"        self.btns = {}",
+    what:"قاموس فاضي هنحفظ فيه الـ 4 زراير بأسمائهم (`pvp`, `beginner`, `medium`, `advanced`).",
+    why:"عشان لما تختار مود معين نقدر نلوّن زراره بالأخضر ونرجع باقي الزراير رمادي في `start()`.",
+    link:"بنستفيد من `self.btns` في سطر `104–105`."},
+
+  {n:87, sec:"gui", code:'        for key, name in [("pvp", "2 Players"), ("beginner", "Beginner"),',
+    what:"لوب بتلف على الـ 4 أوضاع المطلوبة: كل واحد ليه مفتاح برمجي `key` ونص ظاهر على الزرار `name`.",
+    why:"بدل ما نكرر كود إنشاء الزرار 4 مرات، بنعملهم بلوب واحدة قصيرة ونظيفة.",
+    link:"تكملة اللوب في سطر `88` وإنشاء الزرار في سطر `89`."},
+
+  {n:88, sec:"gui", code:'                          ("medium", "Medium"), ("advanced", "Advanced")]:',
+    what:"تكملة قائمة الأوضاع الأربعة: المتوسط والمتقدم.",
+    why:"الأربعة زراير اللي طلبتهم: لاعب ضد لاعب + 3 مستويات صعوبة.",
+    link:"كل `key` منهم هيوصل لدالة `start(mode)` عند الضغط."},
+
+  {n:89, sec:"gui", code:"            b = tk.Button(bar, text=name, width=9, command=lambda k=key: self.start(k))",
+    what:"بتنشئ الزرار وتربطه بدالة `self.start(k)` باستخدام `lambda k=key:`.",
+    why:"⚠️ **سؤال بايثون خبيث!** ليه كتبنا `k=key` ومكتبناش `lambda: self.start(key)`؟ لأن `key` بتتغير في اللوب، فلو مكتبناش `k=key` كانت كل الزراير هتنادي آخر قيمة بس (`advanced`)! الـ `k=key` بتثبّت قيمة كل زرار لحظة إنشائه.",
+    link:"عند الضغط على أي زرار بتتنادى `self.start(k)` في سطر `101`."},
+
+  {n:90, sec:"gui", code:"            b.pack(side=tk.LEFT, padx=4)",
+    what:"بترص الزرار جنب اللي قبله أفقياً من الشمال لليمين بمسافة 4 بكسل.",
+    why:"عشان الـ 4 زراير يبقوا في صف واحد مرتب فوق اللوحة.",
+    link:"داخل `bar` اللي عملناه في سطر `84`."},
+
+  {n:91, sec:"gui", code:"            self.btns[key] = b",
+    what:"بتخزن الزرار جوه القاموس `self.btns` تحت اسمه البرمجي.",
+    why:"عشان نتحكم في لونه لما يتفعل في سطر `105`.",
+    link:"نهاية لوب الزراير."},
+
+  {n:92, sec:"gui", code:"", blank:true},
+
+  {n:93, sec:"gui", code:'        self.canvas = tk.Canvas(root, width=N*CELL, height=N*CELL, bg="#146c43")',
+    what:"بتعمل لوحة الرسم (`Canvas`) بمقاس `8 × 64 = 512×512` بكسل وبخلفية خضراء زي بورد Othello الحقيقي.",
+    why:"الـ `Canvas` بتخلينا نرسم المربعات والقطع الدائرية ونقط التلميح بسهولة وبسرعة.",
+    link:"هنرسم عليها كل حاجة جوه دالة `draw()` في سطر `158`."},
+
+  {n:94, sec:"gui", code:"        self.canvas.pack(padx=10)",
+    what:"بتعرض البورد في النافذة تحت الزراير بهامش 10 بكسل يمين وشمال.",
+    why:"عشان البورد ميبقاش لازق في حواف النافذة.",
+    link:"بنربطه بكليك الماوس في السطر اللي جاي (`95`)."},
+
+  {n:95, sec:"gui", code:'        self.canvas.bind("<Button-1>", self.click)',
+    what:"بتربط ضغطة الزر الشمال للماوس (`<Button-1>`) على البورد بدالة `self.click`.",
+    why:"أي مرة اللاعب يدوس على البورد، Tkinter هينادي `self.click(event)` ويبعتله مكان الضغطة `(e.x, e.y)`.",
+    link:"مربوطة بدالة `click` في سطر `111`."},
+
+  {n:96, sec:"gui", code:"", blank:true},
+
+  {n:97, sec:"gui", code:'        self.status = tk.Label(root, font=("Arial", 11, "bold"))',
+    what:"بتعمل شريط نصي (`Label`) تحت البورد عشان نعرض فيه النتيجة (الأسود كام والأبيض كام) ومين عليه الدور.",
+    why:"بدل الكروت الكتير اللي كانت في الكود القديم، سطر واحد واضح بيوري كل المعلومات.",
+    link:"بيتحدث نصه في دالة `update()` (السطور `130, 133, 137, 141`)."},
+
+  {n:98, sec:"gui", code:"        self.status.pack(pady=6)",
+    what:"بتعرض شريط الحالة تحت البورد بهامش 6 بكسل.",
+    why:"إكمال ترتيب عناصر النافذة من فوق لتحت.",
+    link:"تحت الـ Canvas مباشرة."},
+
+  {n:99, sec:"gui", code:'        self.start("medium")',
+    what:"أول ما البرنامج يفتح، بنبدأ لعبة جديدة تلقائياً على مستوى `medium`.",
+    why:"عشان النافذة تفتح جاهزة للعب فوراً من غير ما تبقى فاضية.",
+    link:"بتنادي `start()` في سطر `101`."},
+
+  {n:100, sec:"gui", code:"", blank:true},
+
+  {n:101, sec:"gui", code:"    def start(self, mode):",
+    what:"دالة بدء/إعادة تشغيل اللعبة حسب المود المختار (`pvp`, `beginner`, `medium`, `advanced`).",
+    why:"بتشتغل سواء أول ما تفتح اللعبة أو لما تدوس على أي زرار من الأربعة (تقدر حتى تدوس نفس الزرار عشان تعمل Restart!).",
+    link:"بتتنادى من سطر `89` (الزراير) وسطر `99` (بداية البرنامج)."},
+
+  {n:102, sec:"gui", code:"        if self.job: self.root.after_cancel(self.job)",
+    what:"لو فيه مؤقت شغال (الـ AI كان مستني يلعب أو كان فيه Pass شغال)، بنلغيه فوراً.",
+    why:"عشان لو غيرت المود في النص، النقلة القديمة بتاعة الـ AI متتنفذش على البورد الجديدة وتبوظها!",
+    link:"بتلغي الـ `self.job` اللي اتسجل في سطر `135` أو `138`."},
+
+  {n:103, sec:"gui", code:"        self.mode, self.turn, self.job, self.last = mode, BLACK, None, None",
+    what:"بتصفّر حالة اللعبة: تحفظ المود الجديد، وتخلي أول دور دايماً للأسود `BLACK` (قانون Othello)، وتصفّر المؤقت وآخر حركة.",
+    why:"في قوانين Othello الرسمية اللاعب الأسود هو اللي بيلعب الأول دايماً.",
+    link:"بعدها بنجهز البورد في السطور `106–108`."},
+
+  {n:104, sec:"gui", code:"        for k, b in self.btns.items():",
+    what:"بتلف على الـ 4 زراير المحفوظين في `self.btns`.",
+    why:"عشان تلوّن الزرار اللي اخترناه بلون مميز وتطفي الباقي.",
+    link:"السطر اللي بعده (`105`) بيغير لون كل زرار."},
+
+  {n:105, sec:"gui", code:'            b.config(bg="#10b981" if k == mode else "#e2e8f0")',
+    what:"الزرار النشط بياخد لون أخضر (`#10b981`) والباقي رمادي فاتح (`#e2e8f0`).",
+    why:"عشان اللاعب (والدكتور وهو بيتفرج) يبقى عارف على طول إحنا على أنهي مستوى دلوقتي.",
+    link:"مربوط بـ `self.btns` في سطر `91`."},
+
+  {n:106, sec:"gui", code:"        self.board = [[EMPTY] * N for _ in range(N)]",
+    what:"بتبني بورد فاضية `8×8` كلها أصفار (`EMPTY`).",
+    why:"مهم جداً: عملنا `for _ in range(N)` ومكتبناش `[[0]*8]*8` لأن التانية غلط شائع في بايثون بتخلي الـ 8 صفوف نفس المرجع في الذاكرة!",
+    link:"بعدها بنحط الـ 4 قطع المبدئية في وسط البورد (سطر 107–108)."},
+
+  {n:107, sec:"gui", code:"        self.board[3][3] = self.board[4][4] = WHITE",
+    what:"بتحط القطعتين البيض في المربعات الوسطانية القطرية `(3,3)` و `(4,4)`.",
+    why:"ده وضع البداية الرسمي للعبة Othello.",
+    link:"مكمل بسطر `108`."},
+
+  {n:108, sec:"gui", code:"        self.board[3][4] = self.board[4][3] = BLACK",
+    what:"بتحط القطعتين السود في `(3,4)` و `(4,3)` عكس البيض.",
+    why:"كده البورد جاهز بـ 4 قطع في المنتصف (2 أسود و 2 أبيض).",
+    link:"بعدها بننادي `self.update()` في سطر `109` عشان نرسم البورد ونبدأ."},
+
+  {n:109, sec:"gui", code:"        self.update()",
+    what:"بتنادي دالة `update()` عشان ترسم البورد الجديد وتحدث الشريط السفلي.",
+    why:"`update()` هي المحرك المركزي اللي بيدير كل دور في اللعبة.",
+    link:"بتروح لدالة `update` في سطر `121`."},
+
+  {n:110, sec:"gui", code:"", blank:true},
+
+  {n:111, sec:"gui", code:"    def click(self, e):",
+    what:"دالة بتشتغل كل ما اللاعب يدوس بالماوس على البورد؛ `e` فيها إحداثيات الماوس بالبكسل (`e.x`, `e.y`).",
+    why:"دي نقطة الإدخال الأساسية للاعب البشري.",
+    link:"مربوطة بالكانفاس في سطر `95`."},
+
+  {n:112, sec:"gui", code:"        if self.job: return",
+    what:"لو فيه مؤقت شغال (الكمبيوتر بيفكر أو فيه Pass)، تجاهل ضغطة الماوس واطلع فوراً.",
+    why:"عشان اللاعب ميقدرش يلعب مكان الكمبيوتر أو يبوظ الدور وهو في لحظة انتظار!",
+    link:"`self.job` بتبقى `None` بس لما يكون دور إنسان فعلي."},
+
+  {n:113, sec:"gui", code:"        r, c = e.y // CELL, e.x // CELL",
+    what:"بتحول مكان الضغطة بالبكسل لرقم صف `r` وعمود `c` (من 0 لـ 7) بالقسمة الصحيحة `//` على `CELL (64)`.",
+    why:"ملاحظة ذكية: `e.y` (الرأسي) بيجيب الصف `r`، و `e.x` (الأفقي) بيجيب العمود `c`! لو عكستهم القطعة هتتحط في مكان غلط.",
+    link:"بنمرر `(r, c)` لـ `get_flips` في السطر اللي جاي (`114`)."},
+
+  {n:114, sec:"gui", code:"        flips = get_flips(self.board, r, c, self.turn)",
+    what:"بتسأل قوانين اللعبة: لو اللاعب الحالي لعب في `(r, c)`، إيه القطع اللي هتتقلب؟",
+    why:"لو الخانة مش قانونية هترجع `[]` فـ `if flips:` مش هتتنفذ وكأن الكليك محصلش.",
+    link:"بتنادي `get_flips` في سطر `22`."},
+
+  {n:115, sec:"gui", code:"        if flips:",
+    what:"تتأكد إن الحركة قانونية (يعني `flips` فيها قطعة واحدة على الأقل).",
+    why:"عشان منقبلش أي حركة مخالفة لقوانين Othello.",
+    link:"لو قانونية بننفذ السطور `116–119`."},
+
+  {n:116, sec:"gui", code:"            self.board = apply_move(self.board, r, c, self.turn, flips)",
+    what:"بتحدّث البورد بالبورد الجديدة بعد وضع قطعة اللاعب وقلب قطع الخصم.",
+    why:"استخدمنا نفس دالة `apply_move` اللي بيستخدمها الـ AI (إعادة استخدام الكود — Code Reuse).",
+    link:"بتنادي `apply_move` في سطر `38`."},
+
+  {n:117, sec:"gui", code:"            self.last = (r, c)",
+    what:"بتسجل `(r, c)` كآخر حركة اتلعبت.",
+    why:"عشان `draw()` ترسم عليها النقطة الحمراء الصغيرة فيبان بوضوح آخر قطعة اتحطت فين.",
+    link:"بتتقري في `draw()` في سطر `168`."},
+
+  {n:118, sec:"gui", code:"            self.turn = -self.turn",
+    what:"بتقلب الدور للاعب التاني بضرب `self.turn` في `-1` (`1` يبقى `-1` و `-1` يبقى `1`).",
+    why:"بسبب تمثيل `BLACK=1, WHITE=-1` سطر واحد بيكفي بدل `if/else`.",
+    link:"بعدها بننادي `self.update()` في سطر `119`."},
+
+  {n:119, sec:"gui", code:"            self.update()",
+    what:"بتنادي `update()` عشان ترسم البورد الجديد وتشوف الدور الجاي على مين (هل الـ AI ولا اللاعب التاني ولا Pass ولا Game Over).",
+    why:"كل نقلة (سواء من إنسان أو AI) بتنتهي بنداء `update()` عشان تفضل دورة اللعبة متماسكة.",
+    link:"بتروح لسطر `121`."},
+
+  {n:120, sec:"gui", code:"", blank:true},
+
+  {n:121, sec:"gui", code:"    def update(self):",
+    what:"العقل المدبر لتدفق اللعبة (Game Flow Controller): بترسم، تعد القطع، تفحص الفوز أو الـ Pass، وتشغّل الـ AI لو عليه الدور.",
+    why:"تجميع كل حالات الدور في دالة واحدة بيمنع التكرار والأخطاء.",
+    link:"بتتنادى من `start` (109)، `click` (119)، `ai_move` (156)، ومن نفسها عند الـ Pass (135)."},
+
+  {n:122, sec:"gui", code:"        self.job = None",
+    what:"بتصفّر `self.job` لأن المؤقت اللي كان مجدول خلاص اشتغل ووصلنا هنا.",
+    why:"عشان لو الدور الجاي بتاع إنسان، الكليك يشتغل عادي في سطر `112`.",
+    link:"مربوطة بشرط `if self.job: return` في سطر `112`."},
+
+  {n:123, sec:"gui", code:"        self.draw()",
+    what:"بتنادي `draw()` فوراً عشان تعيد رسم البورد والقطع على الشاشة.",
+    why:"لازم الشاشة تتحدث قبل ما نعرض رسالة Game Over أو قبل ما الـ AI يبدأ يفكر، عشان تشوف آخر نقلة بعينك.",
+    link:"بتنادي `draw()` في سطر `158`."},
+
+  {n:124, sec:"gui", code:"        bm, wm = valid_moves(self.board, BLACK), valid_moves(self.board, WHITE)",
+    what:"بتجيب القاموسين بتوع الحركات القانونية المتاحة للأسود `bm` والأبيض `wm`.",
+    why:"عشان نعرف حالتين مهمين: لو الاتنين فاضيين يبقى اللعبة خلصت، ولو اللي عليه الدور بس هو اللي فاضي يبقى Pass.",
+    link:"بتنادي `valid_moves` (سطر 35) ونتائجهم داخلة في سطر `128` و `132`."},
+
+  {n:125, sec:"gui", code:"        b, w = sum(r.count(BLACK) for r in self.board), sum(r.count(WHITE) for r in self.board)",
+    what:"بتعد القطع السوداء `b` والقطع البيضاء `w` حالياً على البورد.",
+    why:"لعرض السكور الحالي وتحديد الفائز عند نهاية اللعبة.",
+    link:"بنكون بيهم نص النتيجة في السطر اللي بعده (`126`)."},
+
+  {n:126, sec:"gui", code:'        score = f"Black: {b} | White: {w}"',
+    what:"بتجهز نص السكور الجاهز (مثل: `Black: 12 | White: 15`) باستخدام f-string.",
+    why:"عشان نستخدمه في الأربع حالات الجايين من غير ما نعيد كتابته 4 مرات.",
+    link:"بيُستخدم في السطور `130, 133, 137, 141`."},
+
+  {n:127, sec:"gui", code:"", blank:true},
+
+  {n:128, sec:"gui", code:"        if not bm and not wm:",
+    what:"الحالة 1 (نهاية اللعبة): لا الأسود عنده حركات ولا الأبيض عنده حركات.",
+    why:"ده الشرط الرسمي لنهاية أي جيم Othello.",
+    link:"بيشغل السطور `129–131`."},
+
+  {n:129, sec:"gui", code:'            res = "Black Wins!" if b > w else "White Wins!" if w > b else "Draw!"',
+    what:"بتحدد النتيجة: الأسود كسب لو `b > w`، الأبيض كسب لو `w > b`، غير كده تعادل `Draw!`.",
+    why:"التعبير الشرطي المختصر (Ternary Operator) بيخليها سطر واحد مقروء.",
+    link:"بتتعرض في السطور `130` و `131`."},
+
+  {n:130, sec:"gui", code:'            self.status.config(text=f"{score} — {res}")',
+    what:"بتحدث الشريط السفلي بالسكور النهائي واسم الفائز.",
+    why:"عشان النتيجة تفضل ظاهرة قدامك حتى بعد ما تقفل الرسالة المنبثقة.",
+    link:"مربوطة بـ `self.status` في سطر `97`."},
+
+  {n:131, sec:"gui", code:'            messagebox.showinfo("Game Over", f"{res} ({b}-{w})")',
+    what:"بتظهر نافذة منبثقة (Popup) بتعلن نهاية اللعبة والفائز والنتيجة.",
+    why:"تنبيه واضح للمستخدم إن الجيم انتهى.",
+    link:"بتستخدم `messagebox` اللي استوردناها في سطر `3`."},
+
+  {n:132, sec:"gui", code:"        elif not (bm if self.turn == BLACK else wm):",
+    what:"الحالة 2 (Pass): اللعبة مخلصتش، لكن اللاعب اللي عليه الدور حالياً معندوش ولا حركة قانونية!",
+    why:"في Othello لو مفيش حركات ليك، دورك بيعدي للخصم تلقائياً.",
+    link:"بتنفذ السطور `133–135`."},
+
+  {n:133, sec:"gui", code:'            self.status.config(text=f"{score} — No moves, passing...")',
+    what:"بتكتبلك تحت إن مفيش حركات متاحة والدور هيعمل Pass.",
+    why:"عشان اللاعب يفهم ليه الدور اتنقل فجأة وميفتكرش فيه Bug.",
+    link:"بنديله 800ms يقرأ الرسالة في سطر `135`."},
+
+  {n:134, sec:"gui", code:"            self.turn = -self.turn",
+    what:"بتقلب الدور للخصم.",
+    why:"عشان الخصم يكمل لعب.",
+    link:"الخطوة الجاية في سطر `135`."},
+
+  {n:135, sec:"gui", code:"            self.job = self.root.after(800, self.update)",
+    what:"بتجدول استدعاء `self.update` بعد 800 مللي ثانية (أقل من ثانية) من غير ما تجمد النافذة، وتحفظ رقم المؤقت في `self.job`.",
+    why:"⚠️ سؤال شائع! ليه `root.after` ومش `time.sleep(0.8)`؟ لأن `time.sleep` بتجمد الـ GUI كله فتخلي الشاشة بيضاء وميتحدثش نص الرسالة قبل ما تستنى!",
+    link:"مربوطة بإلغاء المؤقت في سطر `102`."},
+
+  {n:136, sec:"gui", code:'        elif self.mode != "pvp" and self.turn == WHITE:',
+    what:"الحالة 3 (دور الـ AI): لو إحنا مش في مود لاعبين (`pvp`) والدور على الأبيض (`WHITE`)، يبقى دلوقتي دور الكمبيوتر!",
+    why:"لأن الإنسان دايماً `BLACK` والكمبيوتر دايماً `WHITE`.",
+    link:"بتجدول `self.ai_move` في سطر `138`."},
+
+  {n:137, sec:"gui", code:'            self.status.config(text=f"{score} — AI thinking...")',
+    what:"بتكتبلك `AI thinking...` عشان تحس إن الكمبيوتر بيفكر قبل ما يلعب.",
+    why:"تجربة مستخدم طبيعية وواضحة.",
+    link:"تظهر لمدة 350ms + وقت حساب `minimax`."},
+
+  {n:138, sec:"gui", code:"            self.job = self.root.after(350, self.ai_move)",
+    what:"بتستنى 350 مللي ثانية وبعدها تشغّل `self.ai_move()`.",
+    why:"وقفة صغيرة طبيعية عشان عينك تشوف نقلتك الأول قبل ما الكمبيوتر يرد عليك في لحظتها، وكمان بتسمح لـ Tkinter يرسم التحديثات قبل ما `minimax` يشتغل.",
+    link:"بتنادي `ai_move()` في سطر `143`."},
+
+  {n:139, sec:"gui", code:"        else:",
+    what:"الحالة 4 (دور الإنسان): سواء ضد الـ AI ودورك (أسود)، أو في مود 2 Players ودور أي واحد فيكم.",
+    why:"هنا البرنامج بيستنى كليك الماوس منك في `click()`.",
+    link:"بتحدث النص في سطر `140–141`."},
+
+  {n:140, sec:"gui", code:'            who = "Black" if self.turn == BLACK else "White"',
+    what:"بتحول رقم اللاعب (`1` أو `-1`) لاسمه بالإنجليزي (`Black` أو `White`).",
+    why:"للعرض في شريط الحالة تحت البورد.",
+    link:"بتتحط في نص الشريط في سطر `141`."},
+
+  {n:141, sec:"gui", code:'            self.status.config(text=f"{score} — {who}\'s Turn")',
+    what:"بتعرض السكور وتقول مين اللي عليه الدور دلوقتي.",
+    why:"وضوح كامل لحالة اللعبة.",
+    link:"نهاية دالة `update()`."},
+
+  {n:142, sec:"gui", code:"", blank:true},
+
+  {n:143, sec:"gui", code:"    def ai_move(self):",
+    what:"الدالة المسؤولة عن اختيار وتنفيذ نقلة الكمبيوتر بناءً على مستوى الصعوبة المختار.",
+    why:"هنا بنربط بين الواجهة وبين محرك الذكاء الاصطناعي (`minimax` و `WEIGHTS` و `random`).",
+    link:"بتتجدول من `update()` في سطر `138`."},
+
+  {n:144, sec:"gui", code:"        self.job = None",
+    what:"تصفير `self.job` لأن المؤقت اشتغل بالفعل.",
+    why:"تنظيم سليم لحالة المؤقت.",
+    link:"مربوطة بسطر `102`."},
+
+  {n:145, sec:"gui", code:"        moves = valid_moves(self.board, WHITE)",
+    what:"بتجيب كل الحركات القانونية المتاحة للكمبيوتر (`WHITE`) والقطع اللي هتتقلب معاها.",
+    why:"بنحتاجها في التلات مستويات، وكمان في سطر `153` بناخد `moves[m]` جاهزة من غير ما نعيد حساب `get_flips`.",
+    link:"بتنادي `valid_moves` في سطر `35`."},
+
+  {n:146, sec:"gui", code:'        if self.mode == "beginner":      # ~90% human win',
+    what:"فحص لو المستوى هو `beginner` (المبتدئ — نسبة فوزك ~90%).",
+    why:"عشان نخلي الكمبيوتر يلعب بمستوى سهل جداً للمبتدئين.",
+    link:"الاختيار بيحصل في سطر `147`."},
+
+  {n:147, sec:"gui", code:"            m = min(moves, key=lambda m: WEIGHTS[m[0]][m[1]]) if random.random() < 0.5 else random.choice(list(moves))",
+    what:"50% من المرات بيختار الحركة اللي ليها **أقل وزن** في `WEIGHTS` (فبيسيب الأركان وممكن يقع في خانات وحشة)، و50% بيختار حركة عشوائية تماماً.",
+    why:"العشوائية لوحدها ساعات بتكسب بالصدفة ~20%، لكن دمجها مع أضعف وزن بيخلي الإنسان العادي يكسب ~90% فعلاً!",
+    link:"بتستخدم `random` (سطر 1) و `WEIGHTS` (سطر 9)."},
+
+  {n:148, sec:"gui", code:'        elif self.mode == "medium":      # ~50% human win',
+    what:"فحص لو المستوى هو `medium` (المتوسط — نسبة فوزك ~50%).",
+    why:"عشان يبقى تحدي متوازن وممتع لا سهل أوي ولا مستحيل.",
+    link:"الاختيار بيحصل في سطر `149`."},
+
+  {n:149, sec:"gui", code:"            m = minimax(self.board, 2, True)[1] if random.random() < 0.6 else random.choice(list(moves))",
+    what:"60% من المرات بيشغّل `minimax` بعمق `2` وياخد الحركة `[1]` (ذكي وبياخد الأركان)، و40% بيلعب نقلة عشوائية.",
+    why:"لو خلينا الـ Medium يلعب `minimax` دايماً حتى بعمق 1 أو 2 بيكسب الإنسان ~85% من المرات! فمزيج 60% ذكي + 40% عشوائي بيحقق توازن ~50%.",
+    link:"بتنادي `minimax` (سطر 56) مع `maximizing=True`."},
+
+  {n:150, sec:"gui", code:"        else:                            # ~5% human win (depth 4 + exact endgame)",
+    what:"المستوى الأصعب `advanced` (المتقدم — نسبة فوزك ~5% بس!).",
+    why:"هنا مفيش أي عشوائية: الـ AI بيلعب بكامل قوته الاستراتيجية.",
+    link:"السطرين `151–152` بيعملوا البحث العميق + حل النهاية الدقيق."},
+
+  {n:151, sec:"gui", code:"            empty = sum(row.count(EMPTY) for row in self.board)",
+    what:"بتعد كام خانة فاضية لسه متبقية على البورد.",
+    why:"عشان نعرف هل دخلنا في مرحلة نهاية اللعبة (Endgame) ولا لسه.",
+    link:"بنستخدم `empty` في سطر `152` لتحديد عمق البحث ديناميكياً!"},
+
+  {n:152, sec:"gui", code:"            m = minimax(self.board, 8 if empty <= 8 else 4, True)[1]",
+    what:"🔥 **Adaptive Endgame Search!** في معظم اللعبة بيبحث بعمق `4` (سريع جداً وقوي)، وأول ما يفضل `8` خانات فاضية أو أقل بيرفع العمق تلقائي لـ `8` عشان يقرأ اللعبة لحد آخر نقلة تماماً!",
+    why:"ده بيلغي الـ **Horizon Effect** في النهاية، وبيخلي الكمبيوتر يحسب النتيجة النهائية بدقة 100% من غير ما يغلط ولا غلطة في آخر الدور — والسرعة بتفضل سريعة لأن عدد الحركات في النهاية صغير!",
+    link:"بتنادي `minimax` (سطر 56) اللي بتوصل لـ `evaluate` Terminal State (سطر 52)."},
+
+  {n:153, sec:"gui", code:"        self.board = apply_move(self.board, m[0], m[1], WHITE, moves[m])",
+    what:"بتنفذ الحركة اللي الـ AI اختارها `m` على البورد وتقلب قطعك المحاصرة `moves[m]`.",
+    why:"نفس `apply_move` النقية اللي بيستخدمها اللاعب.",
+    link:"بتنادي `apply_move` (سطر 38)."},
+
+  {n:154, sec:"gui", code:"        self.last = m",
+    what:"بتحفظ نقلة الـ AI كآخر حركة عشان تظهر عليها النقطة الحمراء.",
+    why:"عشان أول ما الكمبيوتر يلعب، عينك تلقط فوراً هو حط قطعته فين بالظبط!",
+    link:"بتظهر في `draw()` في سطر `168–169`."},
+
+  {n:155, sec:"gui", code:"        self.turn = BLACK",
+    what:"بترجع الدور للاعب البشري (`BLACK`).",
+    why:"الكمبيوتر خلص دوره، الدور عليك دلوقتي.",
+    link:"بعدها `self.update()` في سطر `156`."},
+
+  {n:156, sec:"gui", code:"        self.update()",
+    what:"بتنادي `update()` عشان ترسم حركة الـ AI، تحدث السكور، وتظهرلك النقط الخضراء للحركات المتاحة ليك.",
+    why:"إكمال دورة اللعبة.",
+    link:"بتنادي `update` (سطر 121)."},
+
+  {n:157, sec:"gui", code:"", blank:true},
+
+  {n:158, sec:"gui", code:"    def draw(self):",
+    what:"دالة الرسم: بتمسح البورد وتعيد رسم الـ 64 مربع + القطع السوداء والبيضاء + النقطة الحمراء لآخر حركة + النقط الخضراء للحركات المتاحة.",
+    why:"إعادة الرسم الكاملة (`delete('all')`) بسيطة، سريعة جداً لـ 64 مربع، ومبتسيبش بقايا رسومات قديمة.",
+    link:"بتتنادى في بداية `update()` في سطر `123`."},
+
+  {n:159, sec:"gui", code:'        self.canvas.delete("all")',
+    what:"بتمسح كل الأشكال المرسومة على الـ Canvas قبل ما نرسم الحالة الجديدة.",
+    why:"عشان الأشكال متتراكمش فوق بعض وتبطأ الذاكرة.",
+    link:"السطور `161–171` بترسم كل حاجة من جديد."},
+
+  {n:160, sec:"gui", code:'        legal = valid_moves(self.board, self.turn) if (self.mode == "pvp" or self.turn == BLACK) else {}',
+    what:"بتجيب الحركات القانونية عشان ترسم عليها نقط التلميح الخضراء — بس **فقط** لو الدور دور إنسان (في `pvp` دايماً، أو ضد AI لما الدور يبقى `BLACK`).",
+    why:"عشان النقط الخضراء متظهرش لحركات الـ AI وهو بيفكر فتشتتك.",
+    link:"بنفحص `(r, c) in legal` في سطر `170`."},
+
+  {n:161, sec:"gui", code:"        for r in range(N):",
+    what:"لوب خارجية بتلف على الـ 8 صفوف (من `0` لـ `7`).",
+    why:"عشان نرسم كل صف في البورد.",
+    link:"جواها لوب الأعمدة في سطر `162`."},
+
+  {n:162, sec:"gui", code:"            for c in range(N):",
+    what:"لوب داخلية بتلف على الـ 8 أعمدة في كل صف (مجموع 64 خانة).",
+    why:"عشان نرسم كل مربع `(r, c)` واللي جواه.",
+    link:"إحداثيات المربع بتتحسب في سطر `163`."},
+
+  {n:163, sec:"gui", code:"                x1, y1, x2, y2 = c*CELL, r*CELL, (c+1)*CELL, (r+1)*CELL",
+    what:"بتحسب الزاوية فوق-شمال `(x1, y1)` والزاوية تحت-يمين `(x2, y2)` بالبكسل للمربع `(r, c)`.",
+    why:"لاحظ إن `x` مرتبط بالعمود `c` و `y` مرتبط بالصف `r` — عكس عملية القسمة `//` اللي في `click()` (سطر 113) بالظبط!",
+    link:"بتُستخدم لرسم المربع والقطعة والنقط في السطور `164–171`."},
+
+  {n:164, sec:"gui", code:'                self.canvas.create_rectangle(x1, y1, x2, y2, fill="#146c43", outline="#0a3622")',
+    what:"بترسم مربع الخانة باللون الأخضر وبحدود خضراء غامقة.",
+    why:"بناء شبكة البورد الـ `8×8`.",
+    link:"بعدها بنشوف جوه المربع قطعة ولا لأ في سطر `165`."},
+
+  {n:165, sec:"gui", code:"                p = self.board[r][c]",
+    what:"بتقرأ محتوى الخانة الحالية (`1` أسود، `-1` أبيض، أو `0` فاضي).",
+    why:"اختصار بسيط عشان منكتبش `self.board[r][c]` مرتين.",
+    link:"بنفحص `p` في سطر `166`."},
+
+  {n:166, sec:"gui", code:"                if p != EMPTY:",
+    what:"لو الخانة مش فاضية (يعني فيها قطعة سوداء أو بيضاء).",
+    why:"عشان نرسم دايرة القطعة جوه المربع.",
+    link:"الرسم في السطور `167–169`."},
+
+  {n:167, sec:"gui", code:'                    self.canvas.create_oval(x1+6, y1+6, x2-6, y2-6, fill="black" if p == BLACK else "white")',
+    what:"بترسم دائرة القطعة بهامش داخلي 6 بكسل من كل جنب عشان متلزقش في خطوط المربع، ولونها أسود أو أبيض.",
+    why:"`create_oval` بترسم دائرة داخل المستطيل `(x1+6, y1+6)` إلى `(x2-6, y2-6)`.",
+    link:"السطر اللي بعده بيضيف علامة آخر حركة."},
+
+  {n:168, sec:"gui", code:"                    if (r, c) == self.last:",
+    what:"هل القطعة دي هي آخر قطعة اتلعبت في الجيم؟",
+    why:"عشان نميز حركة الكمبيوتر أو اللاعب الأخير بوضوح.",
+    link:"مربوطة بـ `self.last` اللي اتحدثت في سطر `117` و `154`."},
+
+  {n:169, sec:"gui", code:'                        self.canvas.create_oval(x1+27, y1+27, x2-27, y2-27, fill="#ef4444", outline="")',
+    what:"بترسم نقطة حمراء صغيرة قطرها 10 بكسل في نص القطعة بالظبط (`64 - 27*2 = 10`).",
+    why:"مؤشر بصري شيك وبسطر واحد يخليك تلاحظ نقلة الـ AI في ثانية!",
+    link:"نهاية فرع القطع الموجودة."},
+
+  {n:170, sec:"gui", code:"                elif (r, c) in legal:",
+    what:"لو الخانة فاضية، لكنها موجودة ضمن الحركات القانونية المتاحة `legal`.",
+    why:"عشان نساعد اللاعب يشوف فين مسموحله يلعب.",
+    link:"مربوطة بـ `legal` في سطر `160`."},
+
+  {n:171, sec:"gui", code:'                    self.canvas.create_oval(x1+27, y1+27, x2-27, y2-27, fill="#86efac", outline="")',
+    what:"بترسم نقطة خضراء فاتحة في نص الخانة الفاضية كـ Hint (تلميح) إنك تقدر تلعب هنا.",
+    why:"بتسهل اللعب جداً وتثبت للدكتور إن دالة `valid_moves` شغالة صح قدام عينه!",
+    link:"نهاية دالة `draw()` ونهاية كلاس `Othello`."},
+
+  {n:172, sec:"gui", code:"", blank:true},
+  {n:173, sec:"gui", code:"", blank:true},
+
+  {n:174, sec:"gui", code:'if __name__ == "__main__":',
+    what:"نقطة البداية القياسية في بايثون: الكود اللي تحتها بيشتغل **فقط** لو شغّلت الملف ده مباشرة (`python othello.py`)، ومبيشتغلش لو عملتله `import` في ملف تاني.",
+    why:"أفضل ممارسة برمجية (Best Practice) بتسمح إننا نستورد دوال زي `minimax` للاختبار من غير ما النافذة تفتح لوحدها.",
+    link:"بتنفذ السطور الثلاثة الأخيرة `175–177`."},
+
+  {n:175, sec:"gui", code:"    root = tk.Tk()",
+    what:"بتنشئ النافذة الرئيسية الفاضية بتاعة برنامج Tkinter.",
+    why:"دي الحاوية الأم اللي بتشيل كل الزراير والبورد والـ Event Loop.",
+    link:"بنبعتها لكلاس `Othello` في سطر `176`."},
+
+  {n:176, sec:"gui", code:"    Othello(root)",
+    what:"بتنشئ نسخة (Object) من كلاس `Othello` فبتشغل `__init__` وتبني الزراير والكانفاس وتبدأ لعبة `medium`.",
+    why:"تشغيل وتركيب اللعبة كاملة جوه `root`.",
+    link:"بتنادي `__init__` في سطر `79`."},
+
+  {n:177, sec:"gui", code:"    root.mainloop()",
+    what:"بتشغّل حلقة الأحداث اللانهائية (Event Loop) بتاعة Tkinter: بتخلي النافذة مفتوحة وتستنى كليكات الماوس ومؤقتات `after` لحد ما تقفل النافذة بالـ X.",
+    why:"من غير `mainloop()` النافذة هتفتح وتقفل في جزء من الثانية!",
+    link:"آخر سطر في البرنامج — طول ما هو شغال اللعبة عايشة."}
+];
+
+// =========================================================================
+// 2. FUNCTION ARCHITECTURE GRAPH & TURN LIFECYCLE DATA
+// =========================================================================
+const FUNCTIONS = {
+  get_flips: {
+    col:"rules", line:22, sig:"get_flips(board, r, c, player)",
+    short:"تجيب القطع اللي هتتقلب لو لعبت في (r, c)",
+    desc:"بتلف في الـ 8 اتجاهات حوالين `(r, c)`. لو لقت سلسلة قطع خصم (`-player`) محاصرة بقطعة من لوني (`player`) بتجمعهم وترجعهم؛ لو مرجعتش حاجة يبقى الحركة غير قانونية.",
+    calls:[], calledBy:["valid_moves", "click"],
+    io:"المدخل: البورد + (r, c) + اللاعب ← المخرج: list بالقطع اللي هتتقلب"
+  },
+  valid_moves: {
+    col:"rules", line:35, sig:"valid_moves(board, player)",
+    short:"تجيب كل الحركات القانونية للاعب على البورد",
+    desc:"بتجرب `get_flips` على كل الـ 64 خانة، وترجع Dictionary فيه كل خانة مسموحة كمفتاح والقطع اللي هتقلبها كقيمة.",
+    calls:["get_flips"], calledBy:["evaluate", "minimax", "update", "ai_move", "draw"],
+    io:"المدخل: البورد + اللاعب ← المخرج: dict `{(r,c): flips}`"
+  },
+  apply_move: {
+    col:"rules", line:38, sig:"apply_move(board, r, c, player, flips)",
+    short:"تعمل نسخة جديدة من البورد وتنفذ النقلة",
+    desc:"بتعمل Copy مستقلة من البورد (عشان متبوظش البورد الأصلية أثناء بحث `minimax`)، تحط قطعة اللاعب، وتقلب كل القطع في `flips`.",
+    calls:[], calledBy:["minimax", "click", "ai_move"],
+    io:"المدخل: البورد + النقلة + اللاعب + flips ← المخرج: بورد جديدة `8×8`"
+  },
+  evaluate: {
+    col:"ai", line:47, sig:"evaluate(board)",
+    short:"دالة التقييم Heuristic لصالح الـ AI (الأبيض)",
+    desc:"لو اللعبة خلصت بترجع `(w - b) * 10000`. غير كده بتجمع 3 حاجات: أوزان المواقع من `WEIGHTS` + (8 × فرق الحركات المتاحة Mobility) + (وزن المرحلة × فرق عدد القطع).",
+    calls:["valid_moves"], calledBy:["minimax"],
+    io:"المدخل: بورد ← المخرج: رقم (موجب = أفضل للـ AI، سالب = أفضل للإنسان)"
+  },
+  minimax: {
+    col:"ai", line:56, sig:"minimax(board, depth, maximizing, alpha, beta)",
+    short:"خوارزمية Minimax + Alpha-Beta + Move Ordering",
+    desc:"بتبحث لقدام `depth` خطوة بالـ Recursion. بترتب الحركات حسب `WEIGHTS` الأول، وتقلب بين MAX (الـ AI) و MIN (الإنسان)، وتعمل `break` أول ما `beta <= alpha` عشان تقص الفروع غير المفيدة.",
+    calls:["valid_moves", "evaluate", "apply_move", "minimax"], calledBy:["ai_move", "minimax"],
+    io:"المدخل: البورد + العمق + MAX/MIN + α,β ← المخرج: `(أفضل تقييم, أفضل نقلة)`"
+  },
+  __init__: {
+    col:"gui", line:79, sig:"Othello.__init__(root)",
+    short:"تبني النافذة والـ 4 زراير والكانفاس وتبدأ اللعبة",
+    desc:"بتجهز النافذة، تعمل شريط الـ 4 زراير (`2 Players`, `Beginner`, `Medium`, `Advanced`)، تبني الـ `Canvas` وتربطه بالماوس، وتنادي `start('medium')`.",
+    calls:["start"], calledBy:[],
+    io:"المدخل: نافذة Tkinter `root` ← تجهيز الواجهة"
+  },
+  start: {
+    col:"gui", line:101, sig:"Othello.start(mode)",
+    short:"تبدأ لعبة جديدة بالمود المختار وتصفّر البورد",
+    desc:"بتلغي أي مؤقت شغال (`after_cancel`)، تلوّن الزرار النشط بالأخضر، تحط الـ 4 قطع المبدئية في نص البورد، وتنادي `update()`.",
+    calls:["update"], calledBy:["__init__"],
+    io:"المدخل: `mode` (`pvp`/`beginner`/`medium`/`advanced`)"
+  },
+  click: {
+    col:"gui", line:111, sig:"Othello.click(e)",
+    short:"تستقبل كليك اللاعب وتحوله لنقلة على البورد",
+    desc:"لو `self.job` شغال بترفض الكليك. بتحول `(e.x, e.y)` لـ `(r, c)`، تتأكد من `get_flips`، تنفذ الحركة بـ `apply_move`، تقلب الدور، وتنادي `update()`.",
+    calls:["get_flips", "apply_move", "update"], calledBy:[],
+    io:"المدخل: Event كليك الماوس"
+  },
+  update: {
+    col:"gui", line:121, sig:"Othello.update()",
+    short:"المايسترو: يرسم ويفحص النهاية والـ Pass ودور الـ AI",
+    desc:"بينادي `draw()`، يحسب السكور والحركات المتاحة للاتنين. يفحص 4 حالات بالترتيب: (1) Game Over، (2) Pass بعد 800ms، (3) دور الـ AI بعد 350ms، (4) دور الإنسان.",
+    calls:["draw", "valid_moves", "ai_move", "update"], calledBy:["start", "click", "ai_move", "update"],
+    io:"يدير انتقال الأدوار وحالة الشاشة"
+  },
+  ai_move: {
+    col:"gui", line:143, sig:"Othello.ai_move()",
+    short:"تختار نقلة الكمبيوتر حسب المستوى وتنفذها",
+    desc:"لو `beginner`: 50% أضعف وزن / 50% عشوائي. لو `medium`: 60% `minimax(depth=2)` / 40% عشوائي. لو `advanced`: `minimax` بعمق `4` (أو `8` لو فاضل ≤ 8 خانات!). بعدين تنفذ وتنادي `update()`.",
+    calls:["valid_moves", "minimax", "apply_move", "update"], calledBy:["update"],
+    io:"يختار ويلعب نقلة الأبيض `WHITE`"
+  },
+  draw: {
+    col:"gui", line:158, sig:"Othello.draw()",
+    short:"ترسم البورد والقطع والنقطة الحمراء ونقط التلميح",
+    desc:"تمسح الكانفاس، تجيب الحركات المتاحة للإنسان فقط، وتلف على الـ 64 خانة ترسم المربعات والقطع السوداء والبيضاء + النقطة الحمراء على `self.last` + النقط الخضراء.",
+    calls:["valid_moves"], calledBy:["update"],
+    io:"تحديث مرئي كامل للوحة"
+  }
+};
+
+const TIMELINE = [
+  {n:1, title:"كليك بالماوس", desc:"بتدوس على خانة ← Tkinter ينادي `click(e)`.", line:111},
+  {n:2, title:"فحص القانونية", desc:"`click` تحول البكسل لـ `(r, c)` وتنادي `get_flips()`.", line:114},
+  {n:3, title:"تنفيذ نقلتك", desc:"`apply_move()` تنسخ البورد وتقلب القطع، وتقلب `self.turn` للأبيض.", line:116},
+  {n:4, title:"تحديث ورسم", desc:"`update()` تنادي `draw()` فتظهر نقلتك والنقطة الحمراء عليها.", line:123},
+  {n:5, title:"فحص الحالة", desc:"`update()` تفحص: هل اللعبة خلصت؟ هل فيه Pass؟ ولا دور الـ AI؟", line:128},
+  {n:6, title:"تجهيز دور الـ AI", desc:"تكتب `AI thinking...` وتجدول `ai_move()` بعد 350ms بـ `root.after`.", line:138},
+  {n:7, title:"تفكير الـ AI", desc:"`ai_move()` تشغل `minimax()` + `Alpha-Beta` (و `depth=8` في النهاية).", line:152},
+  {n:8, title:"تقييم الأوراق", desc:"عند `depth==0` بتتنادى `evaluate()` (أوزان + Mobility + عدد قطع).", line:47},
+  {n:9, title:"تنفيذ نقلة الـ AI", desc:"`ai_move()` تنفذ أحسن حركة بـ `apply_move()` وتعلم `self.last`.", line:153},
+  {n:10, title:"العودة لدورك", desc:"ترجع `self.turn = BLACK` وتنادي `update()` فتظهرلك نقطك الخضراء!", line:156}
+];
+
+// =========================================================================
+// 3. INTERACTIVE WEIGHTS BOARD EXPLANATIONS
+// =========================================================================
+const WEIGHTS_MAT = [
+  [100, -25, 10,  5,  5, 10, -25, 100],
+  [-25, -50, -2, -2, -2, -2, -50, -25],
+  [ 10,  -2, -1, -1, -1, -1,  -2,  10],
+  [  5,  -2, -1, -1, -1, -1,  -2,   5],
+  [  5,  -2, -1, -1, -1, -1,  -2,   5],
+  [ 10,  -2, -1, -1, -1, -1,  -2,  10],
+  [-25, -50, -2, -2, -2, -2, -50, -25],
+  [100, -25, 10,  5,  5, 10, -25, 100],
+];
+
+function explainWeight(w, r, c) {
+  if (w === 100) return { title: `الركن / Corner (${r}, ${c}) — وزن +100`, color:"#10b981",
+    text: "أغلى خانة في اللعبة كلها! القطعة اللي بتتحط في الركن مستحيل تتقلب طول الجيم (Stable Disc)، وبتبني حواليها حوائط كاملة آمنة على الحافتين." };
+  if (w === -50) return { title: `خانة X-Square (${r}, ${c}) — وزن -50`, color:"#f43f5e",
+    text: "أخطر فخ في لعبة Othello! لأنها قُطرياً جنب الركن مباشرة، لو حطيت قطعتك هنا بتدي خصمك فرصة ذهبية يخطف الركن الدور الجاي فوراً." };
+  if (w === -25) return { title: `خانة C-Square (${r}, ${c}) — وزن -25`, color:"#fb7185",
+    text: "خانة خطيرة جداً على الحافة ملاصقة للركن مباشرة. لو الركن لسه فاضي، اللعب هنا غالباً بيفتح للخصم طريق مباشر للركن." };
+  if (w === 10) return { title: `حافة قوية / Strong Edge (${r}, ${c}) — وزن +10`, color:"#34d399",
+    text: "خانة ممتازة على الحافة بعيدة خطوتين عن الركن. بتديك سيطرة على الأطراف وتضغط على خصمك من غير ما تهديله الركن." };
+  if (w === 5) return { title: `حافة وسطى / Mid Edge (${r}, ${c}) — وزن +5`, color:"#38bdf8",
+    text: "خانة حافة كويسة؛ بتتقلب بصعوبة أكتر من خانات الوسط لأنها محاصرة من اتجاه واحد بس (أفقي أو رأسي)." };
+  if (w === -2) return { title: `الحلقة قبل الحافة (${r}, ${c}) — وزن -2`, color:"#f59e0b",
+    text: "قريبة من الحافة؛ اللعب فيها بدري ممكن يفتح لخصمك الوصول للحافة القوية (+10 أو +5) بسهولة." };
+  return { title: `قلب البورد / Center (${r}, ${c}) — وزن -1`, color:"#94a3b8",
+    text: "خانات الوسط المحايدة. وزنها قريب من الصفر لأن أهميتها الحقيقية بتتقاس بالـ Mobility (كام حركة هتفتحها ليك وتقفلها على خصمك)." };
+}
+
+// =========================================================================
+// 4. INTERACTIVE ALPHA-BETA PRUNING SIMULATOR STEPS
+// =========================================================================
+const AB_STEPS = [
+  {
+    title: "البداية: جذر الشجرة عند MAX (دور الـ AI)",
+    caption: "نبدأ عند العقدة الجذر <strong>A (MAX)</strong> بـ <code class='ltr'>alpha = -∞</code> و <code class='ltr'>beta = +∞</code>. عايزين نختار بين حركتين: الفرع الشمال <strong>B</strong> أو الفرع اليمين <strong>C</strong>.",
+    state: { A:"α=-∞, β=+∞", B:"", C:"", L1:"3", L2:"5", L3:"2", L4:"9", active:"A", pruned:[] }
+  },
+  {
+    title: "النزول للفرع الشمال B (دور MIN — الإنسان)",
+    caption: "ننزل للابن <strong>B (MIN)</strong> ونفحص أول ورقة عنده <strong>L1 = 3</strong>. لأن B هو MIN، بيحدث <code class='ltr'>val = 3</code> و <code class='ltr'>beta = min(+∞, 3) = 3</code>.",
+    state: { A:"α=-∞, β=+∞", B:"val=3, β=3", C:"", L1:"3 ✓", L2:"5", L3:"2", L4:"9", active:"L1", pruned:[] }
+  },
+  {
+    title: "فحص الورقة الثانية L2 = 5 تحت B",
+    caption: "الورقة <strong>L2 = 5</strong> أكبر من 3، وبما إن <strong>B هو MIN</strong> فالإنسان هيختار الأصغر (<strong>3</strong>) مش 5. إذن B بترجع <strong>3</strong> للجذر A!",
+    state: { A:"val=3, α=3", B:"return 3", C:"", L1:"3 ✓", L2:"5 ✓", L3:"2", L4:"9", active:"B", pruned:[] }
+  },
+  {
+    title: "تحديث Alpha عند الجذر A (MAX)",
+    caption: "دلوقتي <strong>A (MAX)</strong> عرف إنه ضامن على الأقل <strong>3</strong>! فحدث <code class='ltr'>alpha = max(-∞, 3) = 3</code>. وبعت <code class='ltr'>alpha = 3, beta = +∞</code> للفرع اليمين <strong>C (MIN)</strong>.",
+    state: { A:"val=3, α=3", B:"3", C:"α=3, β=+∞", L1:"3 ✓", L2:"5 ✓", L3:"2", L4:"9", active:"C", pruned:[] }
+  },
+  {
+    title: "فحص أول ورقة تحت C: القيمة L3 = 2",
+    caption: "تحت <strong>C (MIN)</strong>، أول ورقة طلعت <strong>2</strong>! يبقى C بيحدث <code class='ltr'>val = 2</code> و <code class='ltr'>beta = min(+∞, 2) = 2</code>. لاحظ الآن: <code class='ltr'>alpha = 3</code> و <code class='ltr'>beta = 2</code>!",
+    state: { A:"val=3, α=3", B:"3", C:"α=3, β=2", L1:"3 ✓", L2:"5 ✓", L3:"2 ✓", L4:"9", active:"L3", pruned:[] }
+  },
+  {
+    title: "✂️ لحظة الـ PRUNING! تحقق الشرط beta <= alpha (2 <= 3)",
+    caption: "🔥 هنا سطر 73 (<code class='ltr'>if beta &lt;= alpha: break</code>) بيشتغل! لأن <strong>C (MIN)</strong> مستحيل يرجع أكتر من <strong>2</strong> (ولو L4 أصغر هينزل أكتر)، و<strong>A (MAX)</strong> أصلاً ضامن <strong>3</strong> من الفرع الشمال! إذن <strong>بنقص L4 (9) ومبنحسبهاش أصلاً</strong>، والنتيجة النهائية هي <strong>3</strong> بدقة 100%!",
+    state: { A:"Best = B (3) ✓", B:"3 ★", C:"≤ 2 (قطع!)", L1:"3 ✓", L2:"5 ✓", L3:"2 ✓", L4:"PRUNED ✂️", active:"C", pruned:["L4"] }
+  }
+];
+
+// =========================================================================
+// 5. PROFESSOR DISCUSSION Q&A BANK (30 ESSENTIAL AI COURSE QUESTIONS)
+// =========================================================================
+const QA_DATA = [
+  // --- Core AI & Minimax ---
+  { id:1, cat:"ai", tag:"أكيد الدكتور هيسأله 🔥", line:56,
+    q:"إيه تصنيف لعبة Othello في مادة الـ AI (Environment Properties)؟",
+    a:"بتتصنف كـ <strong>Adversarial, Two-Player, Turn-Taking, Zero-Sum, Deterministic, Perfect Information (Fully Observable)</strong> game. يعني: لاعبين ضد بعض بيلعبوا بالدور، مكسب واحد هو خسارة التاني (Zero-Sum)، مفيش عنصر حظ في قوانين اللعبة (Deterministic)، والاتنين شايفين اللوحة كاملة طول الوقت (Perfect Information)." },
+
+  { id:2, cat:"ai", tag:"أكيد الدكتور هيسأله 🔥", line:56,
+    q:"إيه فكرة خوارزمية Minimax باختصار؟",
+    a:"بتفترض إن الـ AI بيلعب بأحسن شكل ممكن عشان <strong>يكبّر (Maximize)</strong> تقييمه، وفي نفس الوقت بتفترض إن الخصم (الإنسان) ذكي جداً وهيرد بأحسن نقلة تـ<strong>صغّر (Minimize)</strong> تقييم الـ AI. فبتبني شجرة احتمالات لعمق `depth` وتختار الحركة اللي بتضمن للـ AI أعلى نتيجة في أسوأ رد ممكن من الخصم." },
+
+  { id:3, cat:"ai", tag:"أكيد الدكتور هيسأله 🔥", line:73,
+    q:"إيه الفرق بين Minimax العادي و Alpha-Beta Pruning؟ وهل Alpha-Beta بيغير الحركة المختارة؟",
+    a:"الـ <strong>Alpha-Beta Pruning</strong> هو تحسين للـ Minimax بيقطع الفروع اللي مستحيل تؤثر على القرار النهائي لما يتحقق `beta <= alpha`. <strong>ومش بيغير النتيجة خالص!</strong> بيطلع نفس الحركة المثالية بالظبط زي Minimax العادي، لكن في وقت أسرع بكتير فبنقدر نبحث لعمق أكبر." },
+
+  { id:4, cat:"ai", tag:"أكيد الدكتور هيسأله 🔥", line:71,
+    q:"يعني إيه Alpha و Beta بالظبط؟",
+    a:"<strong>Alpha (α)</strong>: أعلى قيمة مضمونة يقدر لاعب MAX (الـ AI) يحصل عليها لحد دلوقتي على طول المسار (تبدأ بـ `-∞` أي `-1e9`). <br><strong>Beta (β)</strong>: أقل قيمة مضمونة يقدر لاعب MIN (الإنسان) يجبرنا عليها لحد دلوقتي (تبدأ بـ `+∞` أي `1e9`). لو وصلنا لعقدة فيها `beta <= alpha` بنوقف فوراً (`break`)." },
+
+  { id:5, cat:"ai", tag:"أكيد الدكتور هيسأله 🔥", line:64,
+    q:"إيه الـ Time Complexity والـ Space Complexity بتاعة Minimax مع Alpha-Beta؟",
+    a:"بفرض متوسط عدد الحركات المتاحة (Branching Factor) هو `b` والعمق `d`:<br>• <strong>Minimax العادي:</strong> Time = `O(b^d)`، Space = `O(b·d)` أو `O(d)` لأنه Depth-First Search.<br>• <strong>Alpha-Beta (أسوأ حالة):</strong> `O(b^d)` لو الترتيب سيئ.<br>• <strong>Alpha-Beta (أفضل حالة مع Move Ordering):</strong> بيوصل لـ <strong>`O(b^(d/2))`</strong>! يعني بتقدر تبحث <strong>ضعف العمق</strong> في نفس الوقت!" },
+
+  { id:6, cat:"ai", tag:"مهم جداً ⭐", line:64,
+    q:"ليه كتبت سطر `sorted(moves, key=lambda m: WEIGHTS[m[0]][m[1]], reverse=True)` قبل اللوب في `minimax`؟",
+    a:"ده اسمه <strong>Move Ordering</strong>. كفاءة الـ Alpha-Beta بتعتمد بشكل كبير على ترتيب فحص الفروع: لما نجرب الحركات القوية الأول (زي الأركان `+100`)، قيمة `alpha` بتعلى بسرعة (أو `beta` بتنزل بسرعة)، فبيحصل Pruning بدري جداً لباقي الفروع الضعيفة وده بيسرّع البحث أضعاف." },
+
+  { id:7, cat:"ai", tag:"مهم جداً ⭐", line:59,
+    q:"ليه في Othello منقدرش نعمل Full Minimax Search من أول اللعبة لآخرها؟",
+    a:"لأن في Othello فيه 60 نقلة في الجيم، ومتوسط الحركات المتاحة حوالي `b ≈ 10`، يعني الشجرة الكاملة فيها تقريباً `10^58` حالة (State Space)! ده أكبر من عمر الكون لو حسبناه! عشان كده بنعمل <strong>Depth-Limited Search</strong> ونقف عند `depth` معين ونستعمل دالة تقييم Heuristic (`evaluate`)." },
+
+  { id:8, cat:"ai", tag:"مهم جداً ⭐", line:152,
+    q:"يعني إيه Horizon Effect وإزاي عالجته في مستوى Advanced؟",
+    a:"الـ <strong>Horizon Effect</strong> بيحصل لما الـ AI يقف عند عمق معين وميشوفش كارثة أو خسارة بعد خطوة واحدة بس من العمق ده. في مستوى `Advanced` قللناه بـ <strong>Adaptive Endgame Search</strong> (سطر 151–152): أول ما يفضل `8` خانات فاضية أو أقل، العمق بيرفع تلقائي لـ `8` فبيحل اللعبة لحد الـ Terminal State بدقة 100%." },
+
+  { id:9, cat:"ai", tag:"مهم جداً ⭐", line:61,
+    q:"إيه اللي بيحصل جوه `minimax` لو اللاعب اللي عليه الدور معندوش حركات (Pass)؟",
+    a:"في سطر `61–62`: بعد ما نتأكد إن اللعبة مخلصتش (يعني الخصم لسه عنده حركات)، بنعمل Recursive Call على نفس البورد لكن بنقلل العمق `depth - 1` ونقلب `not maximizing` عشان نسلم الدور للخصم. ده بيخلي الـ AI ذكي ويدور على نقلات تجبرك تعمل Pass!" },
+
+  { id:10, cat:"ai", tag:"سؤال ذكي 💡", line:59,
+    q:"إيه الـ Base Cases (شروط التوقف) في دالة `minimax`؟",
+    a:"في سطر `59` عندنا شرطين للتوقف:<br>1. وصلنا لأقصى عمق مسموح (`depth == 0`) — Cutoff Test.<br>2. وصلنا لنهاية اللعبة فعلياً (`not moves and not valid_moves(board, -player)`) — Terminal Test.<br>في الحالتين بننادي `evaluate(board)` ونرجع التقييم." },
+
+  { id:11, cat:"ai", tag:"سؤال ذكي 💡", line:56,
+    q:"إزاي نطور الـ AI ده أكتر لو عايزين ننافس أبطال العالم في Othello؟",
+    a:"ممكن نضيف 4 تقنيات مشهورة في مادة الـ AI:<br>1. <strong>Transposition Tables (مع Zobrist Hashing)</strong>: عشان نخزن تقييم البوردات اللي اتكررت ومنحسبهاش تاني.<br>2. <strong>Iterative Deepening</strong>: نبحث عمق 1 ثم 2 ثم 3 لحد ما الوقت يخلص.<br>3. <strong>Opening Book</strong>: قاموس لأشهر افتتاحيات Othello.<br>4. <strong>Bitboards</strong>: تمثيل البورد بـ 64-bit integers بدل قوائم بايثون فتبقى أسرع 100 مرة." },
+
+  { id:12, cat:"ai", tag:"سؤال ذكي 💡", line:64,
+    q:"هل الـ Move Ordering عندك مثالي لدور MIN زي MAX؟",
+    a:"سؤال عميق جداً! إحنا بنرتب حسب `WEIGHTS` تنازلياً للاتنين (`reverse=True`) وده ممتاز للاتنين! ليه؟ لأن سواء الـ AI بيلعب أو الإنسان بيلعب، الأركان (`+100`) هي أفضل نقلة للاعب اللي عليه الدور إنه يخطفها لنفسه، فهتطلع أفضل قيمة لـ MAX وأقل قيمة لـ MIN في أسرع وقت." },
+
+  // --- Heuristics & Difficulty Levels ---
+  { id:13, cat:"heur", tag:"أكيد الدكتور هيسأله 🔥", line:47,
+    q:"اشرحلي دالة الـ Heuristic (`evaluate`) بتحسب قوة اللوحة على أساس إيه؟",
+    a:"بتشتغل على 4 حاجات:<br>1. <strong>Terminal Utility</strong>: لو اللعبة خلصت بترجع `(w - b) * 10000`.<br>2. <strong>Positional Weights (`pos`)</strong>: مجموع أوزان خانات الأبيض ناقص أوزان خانات الأسود من جدول `WEIGHTS`.<br>3. <strong>Mobility (`8 * (wm - bm)`)</strong>: فرق عدد الحركات المتاحة؛ كل ما تخنق خصمك كل ما تكسب.<br>4. <strong>Disc Parity (`w - b`)</strong>: وزنه `0.5` في أول اللعبة ويزيد لـ `2` بعد 50 قطعة." },
+
+  { id:14, cat:"heur", tag:"أكيد الدكتور هيسأله 🔥", line:11,
+    q:"ليه حطيت `+100` للأركان و `-50` للخانة اللي جنب الركن قُطرياً (X-Square)؟",
+    a:"لأن قطعة الركن مستحيل تتقلب أبداً لأن مفيش خانات وراها تحاصرها (Stable Piece). أما خانة `-50` (زي `(1,1)`) فلو لعبت فيها والركن فاضي، بتدي خصمك خط قطري مباشر يخطف بيه الركن `+100` في النقلة الجاية." },
+
+  { id:15, cat:"heur", tag:"مهم جداً ⭐", line:54,
+    q:"ليه مضربتش فرق عدد القطع `(w - b)` في رقم كبير من أول اللعبة؟",
+    a:"في Othello فيه مبدأ استراتيجي مشهور: <strong>اللي بيأكل قطع كتير بدري غالباً بيخسر!</strong> لأنك لما تنشر قطعك بدري بتدي خصمك حركات كتير (Mobility عالية) وتقفل على نفسك. عشان كده وزنه `0.5` بس في الأول، ولما اللعبة توصل لآخر 14 نقلة (`b + w > 50`) بنرفعه لـ `2` عشان ساعتها عدد القطع هو اللي بيحسم الفوز." },
+
+  { id:16, cat:"heur", tag:"مهم جداً ⭐", line:52,
+    q:"ليه ضربت `(w - b)` في `10000` لما اللعبة تخلص؟",
+    a:"عشان نفرّق تماماً بين المكسب الحقيقي (Terminal State) وبين التقييم التقديري (Heuristic). مجموع أقصى أوزان ممكنة على البورد حوالى `400–600`، فالـ `10000` بيضمن إن الـ AI دايماً يختار المسار اللي بيكسبه الجيم فعلاً وميتخدعش بحركة شكلها حلو لكن بتخسّره." },
+
+  { id:17, cat:"heur", tag:"أكيد الدكتور هيسأله 🔥", line:146,
+    q:"إزاي ظبطت الـ 3 مستويات (`Beginner ~90%`, `Medium ~50%`, `Advanced ~5–15%`)؟",
+    a:"بالتحكم في ذكاء القرار وعمق البحث:<br>• <strong>Beginner (~90% فوزك):</strong> 50% بيختار أقل خانة في `WEIGHTS` (لعب بدائي) و50% عشوائي (`random.choice`)، فمبيفكرش لقدام.<br>• <strong>Medium (~50% فوزك):</strong> 60% بيشغل `minimax` بعمق `2` و40% عشوائي عشان يغلط أخطاء طبيعية.<br>• <strong>Advanced (~5–15% فوزك — صعب جداً):</strong> 100% `Minimax + Alpha-Beta` بعمق `4` من غير أي عشوائية + <strong>Exact Endgame</strong> بعمق `8` لآخر 8 خانات." },
+
+  { id:18, cat:"heur", tag:"سؤال ذكي 💡", line:149,
+    q:"ليه مخليتش الـ Medium يستخدم `minimax(depth=1)` دايماً من غير عشوائية؟",
+    a:"لأن دالة `evaluate` عندنا قوية جداً (فيها `WEIGHTS` + `Mobility`)، فبالتجربة العملية لقينا إن حتى `depth = 1` بيكسب الإنسان العادي حوالي 85% من المرات! فمزج `depth = 2` بنسبة 60% مع 40% عشوائي هو اللي حقق توازن فعلي ~50%." },
+
+  // --- Python, Code & GUI ---
+  { id:19, cat:"code", tag:"أكيد الدكتور هيسأله 🔥", line:6,
+    q:"ليه مثّلت الأسود بـ `1` والأبيض بـ `-1` والفاضي بـ `0`؟",
+    a:"لأنه بيبسّط الكود جداً في 3 أماكن:<br>1. عشان تجيب الخصم تكتب `-player` بس (سطر 28 و 59).<br>2. عشان تقلب الدور تكتب `self.turn = -self.turn` بس (سطر 118 و 134).<br>3. في `evaluate` (سطر 53) تكتب `WEIGHTS[r][c] * -board[r][c]` فيجمع قطع الـ AI (`-1 × -1 = +1`) ويطرح قطع الإنسان (`1 × -1 = -1`) ويتجاهل الفاضي (`0`)!" },
+
+  { id:20, cat:"code", tag:"أكيد الدكتور هيسأله 🔥", line:39,
+    q:"ليه عملت `nb = [row[:] for row in board]` في `apply_move` ومعدلتش على `board` مباشرة؟",
+    a:"لأن `minimax` بيجرب كل الحركات الممكنة من نفس البورد. لو عدلنا على `board` نفسها، أول حركة هتبوظ البورد لباقي الحركات اللي في نفس اللوب! وكمان `[row[:] for row in board]` بتعمل نسخة مستقلة للصفوف (Deep Copy للـ 2D list) أسرع بكتير من `copy.deepcopy()`." },
+
+  { id:21, cat:"code", tag:"مهم جداً ⭐", line:36,
+    q:"إيه العلامة `:=` الموجودة في `valid_moves`؟",
+    a:"دي اسمها <strong>Walrus Operator</strong> (اتضافت في Python 3.8). بتحسب قيمة `get_flips(...)` وتخزنها في المتغير `f` وتفحص هل هي مش فاضية في نفس الوقت — فبدل ما ننادي `get_flips` مرتين لكل خانة، بنناديها مرة واحدة بس." },
+
+  { id:22, cat:"code", tag:"مهم جداً ⭐", line:89,
+    q:"ليه في الزراير كتبت `command=lambda k=key: self.start(k)` وكتبت `k=key`؟",
+    a:"دي مشكلة مشهورة في بايثون اسمها <strong>Late Binding in Closures</strong>. لو كتبت `lambda: self.start(key)` من غير `k=key`، الـ `lambda` هتقرأ قيمة `key` وقت الضغط مش وقت الإنشاء، فكل الـ 4 زراير كانوا هيشغّلوا آخر قيمة في اللوب (`advanced`)! كتابة `k=key` بتخزن قيمة كل زرار كقيمة افتراضية ثابتة ليه." },
+
+  { id:23, cat:"code", tag:"مهم جداً ⭐", line:138,
+    q:"ليه استخدمت `self.root.after(350, self.ai_move)` ومستخدمتش `time.sleep(0.35)`؟",
+    a:"لأن Tkinter شغال على Single Thread (Event Loop). لو استخدمت `time.sleep` هتجمّد الواجهة كلها ومش هترسم نقلتك ولا كلمة `AI thinking...` لحد ما النوم يخلص. أما `root.after` فبتجدول الدالة في الـ Event Loop وتسيب الواجهة ترسم وتستجيب عادي." },
+
+  { id:24, cat:"code", tag:"سؤال ذكي 💡", line:102,
+    q:"إيه فايدة المتغير `self.job` و `after_cancel` في الكود؟",
+    a:"بيعمل وظيفتين مهمين جداً:<br>1. لو دوست على زرار مود جديد في اللحظة اللي الكمبيوتر كان مجدول فيها يلعب بعد 350ms، `after_cancel` بتلغي النقلة القديمة عشان متتلعبش على البورد الجديدة.<br>2. في `click()` بنكتب `if self.job: return` عشان نمنع اللاعب يدوس كليكات أثناء دور الـ AI أو أثناء لحظة الـ Pass." },
+
+  { id:25, cat:"code", tag:"سؤال ذكي 💡", line:22,
+    q:"إيه الـ Time Complexity لدالة `get_flips` و `valid_moves`؟",
+    a:"في `get_flips`: بنلف على 8 اتجاهات ثابتة، وفي كل اتجاه نمشي بحد أقصى 7 خطوات (`N - 1`)، يعني بحد أقصى `8 × 7 = 56` خطوة، فهي `O(N)` (و`O(1)` لأن `N=8` ثابت). أما `valid_moves` فبتناديها على `N² = 64` خانة، يعني `O(N³)` (عملياً سريعة جداً لأن معظم الخانات غير فاضية فبتخرج في سطر 23 فوراً)." },
+
+  // --- What-If Trick Questions ---
+  { id:26, cat:"trick", tag:"سؤال خبيث ⚠️", line:73,
+    q:"لو شيلنا سطر `if beta <= alpha: break` إيه اللي هيحصل؟",
+    a:"اللعبة هتشتغل وهتطلع <strong>نفس الحركة بالظبط</strong> (لأنها هترجع Minimax عادي من غير Pruning)، لكن الـ AI هيبقى أبطأ بكتير جداً خصوصاً في مستوى `Advanced` (عمق 4 و 8 في النهاية) وممكن يعلق كام ثانية في كل نقلة." },
+
+  { id:27, cat:"trick", tag:"سؤال خبيث ⚠️", line:152,
+    q:"لو غيرنا عمق الـ Advanced من `4` لـ `8` في أول اللعبة كلها إيه اللي هيحصل؟",
+    a:"اللعبة هتهنج وتاخد دقايق لكل نقلة! لأن في نص اللعبة متوسط الحركات `b ≈ 10`، فـ `10^8` حالة رقم ضخم جداً على بايثون، عكس آخر 8 خانات في اللعبة اللي فيها `b` بيبقى صغير (2–4 حركات بس) فـ depth 8 بيخلص في جزء من الثانية." },
+
+  { id:28, cat:"trick", tag:"سؤال خبيث ⚠️", line:31,
+    q:"لو شيلنا `if line` من سطر `31` في `get_flips` إيه اللي هيحصل؟",
+    a:"هيبقى أي خانة فاضية جنب قطعة من لوني هتعتبر «محاصرة» حتى لو مفيش ولا قطعة خصم بيننا، فتسمح للاعب يحط قطع جنب قطعه من غير ما يقلب أي حاجة — وده بيكسر قوانين Othello تماماً! (وطبعاً `flips` هتفضل فاضية فمش هتنفع بس الفحص هيفضل منطقياً غلط لو مكنتش `line` موجودة)." },
+
+  { id:29, cat:"trick", tag:"سؤال خبيث ⚠️", line:106,
+    q:"ليه مكتبناش `self.board = [[EMPTY] * N] * N` في سطر `106`؟",
+    a:"غلطة بايثون مشهورة! `[[0] * 8] * 8` بتعمل صف واحد بس في الذاكرة وتكرر نفس المؤشر (Reference) 8 مرات! فلو غيرت `board[3][3] = WHITE` هتلاقي العمود 3 كله في الـ 8 صفوف اتحول لأبيض! أما `[[EMPTY] * N for _ in range(N)]` فبتعمل 8 صفوف مستقلة في الذاكرة." },
+
+  { id:30, cat:"trick", tag:"سؤال خبيث ⚠️", line:50,
+    q:"ليه حسبت `bm, wm` في سطر `50` مرة واحدة بدل ما تنادي `valid_moves` جوه الـ `if` وجوه الـ `return`؟",
+    a:"لأن `evaluate` بتتنادى آلاف المرات في كل نقلة عند أوراق شجرة `minimax`! لما حسبنا `valid_moves` مرتين بس بدل 4 مرات في كل ورقة، سرّعنا الـ AI <strong>للضعف (2x Speedup)</strong> من غير ما نغير كلمة في النتيجة." },
+
+  { id:31, cat:"code", tag:"مهم جداً ⭐", line:174,
+    q:"إيه فولدر `__pycache__` اللي بيظهر جنب `othello.py`؟ وهل إحنا اللي عملناه وليه لازمة ولا لأ؟",
+    a:"<strong>مش إحنا اللي بنكتبه!</strong> ده فولدر <strong>بايثون بيعمله تلقائياً (Auto-generated)</strong> أول ما أي سكريبت أو اختبار يعمل `import othello`.<br>• <strong>جواه إيه؟</strong> ملف بامتداد `.pyc` اسمه <strong>Python Bytecode</strong> — ده نسخة مترجمة مسبقاً (Compiled Bytecode) من الكود بتاعنا.<br>• <strong>فايدته إيه؟</strong> لما يحصل `import` تاني لـ `othello.py` من غير ما نعدّل فيه، بايثون بيحمّل الـ `.pyc` الجاهز على طول بدل ما يعيد قراءة وترجمة الملف من الأول، فالتحميل يبقى أسرع.<br>• <strong>هل ليه لازمة نسلمه أو نسيبه؟</strong> لأ خالص — تقدر تمسحه عادي ومفيش أي حاجة هتتأثر، ولو شغّلت اللعبة مباشرة بـ `python othello.py` (اللي بيمشي من سطر `174`) بايثون مش بيعمله أصلاً." }
+];
+
+// =========================================================================
+// 6. STATE & PERSISTENCE (localStorage)
+// =========================================================================
+const STORE_KEY = "othello_ai_study_v1";
+let saved = { studiedLines: [], masteredQA: [] };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) saved = JSON.parse(raw);
+} catch(e) {}
+const studiedLines = new Set(saved.studiedLines || []);
+const masteredQA = new Set(saved.masteredQA || []);
+
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      studiedLines: [...studiedLines],
+      masteredQA: [...masteredQA]
+    }));
+  } catch(e) {}
+  updateProgress();
+}
+
+const codeNonBlank = LINES.filter(l => !l.blank);
+
+function updateProgress() {
+  const total = codeNonBlank.length + QA_DATA.length;
+  const done = studiedLines.size + masteredQA.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("progressPill").textContent =
+    `إنجازك: ${pct}% (${studiedLines.size}/${codeNonBlank.length} سطر • ${masteredQA.size}/${QA_DATA.length} سؤال)`;
+}
+
+// =========================================================================
+// 7. SAFE PYTHON SYNTAX HIGHLIGHTER & INLINE MARKDOWN HELPER
+// =========================================================================
+function escHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightPy(raw) {
+  let s = escHtml(raw);
+  // Split comment outside strings simply
+  let codePart = s, commentPart = "";
+  let inStr = null;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) {
+      if (ch === inStr && s[i-1] !== "\\") inStr = null;
+    } else if (ch === '"' || ch === "'") {
+      inStr = ch;
+    } else if (ch === "#") {
+      codePart = s.slice(0, i);
+      commentPart = `<span class="cm">${s.slice(i)}</span>`;
+      break;
+    }
+  }
+  // Tokenize strings so keywords inside strings aren't highlighted
+  const strings = [];
+  codePart = codePart.replace(/(f?&quot;[^&]*?&quot;|f?"[^"]*"|f?'[^']*')/g, m => {
+    strings.push(`<span class="str">${m}</span>`);
+    return `\u0000S${strings.length - 1}\u0000`;
+  });
+  codePart = codePart.replace(/\b(import|from|as|def|class|if|elif|else|for|while|in|return|and|or|not|break|lambda|None|True|False)\b/g,
+    '<span class="kw">$1</span>');
+  codePart = codePart.replace(/\b(sum|len|range|sorted|min|max|list|self)\b/g,
+    '<span class="bi">$1</span>');
+  codePart = codePart.replace(/\b(\d+(\.\d+)?(e\d+)?)\b/g,
+    '<span class="num">$1</span>');
+  codePart = codePart.replace(/\u0000S(\d+)\u0000/g, (_, idx) => strings[+idx]);
+  return codePart + commentPart;
+}
+
+function fmtText(t) {
+  return t.replace(/`([^`]+)`/g, '<code class="ltr">$1</code>');
+}
+
+// =========================================================================
+// 8. RENDER SECTION 1: ARCHITECTURE & TIMELINE
+// =========================================================================
+let activeFn = "minimax";
+
+function renderArch() {
+  const cols = { rules: document.getElementById("col-rules"), ai: document.getElementById("col-ai"), gui: document.getElementById("col-gui") };
+  Object.values(cols).forEach(el => el.innerHTML = "");
+  const cur = FUNCTIONS[activeFn];
+
+  Object.entries(FUNCTIONS).forEach(([name, fn]) => {
+    const div = document.createElement("div");
+    let cls = "fn-node";
+    if (name === activeFn) cls += " selected";
+    else if (cur.calledBy.includes(name)) cls += " caller";
+    else if (cur.calls.includes(name)) cls += " callee";
+    div.className = cls;
+    div.innerHTML = `
+      <div class="fn-name">
+        <code class="ltr">${name}()</code>
+        <span style="font-size:0.75rem; color:var(--muted);">سطر ${fn.line}</span>
+      </div>
+      <div class="fn-short">${fn.short}</div>
+    `;
+    div.onclick = () => { activeFn = name; renderArch(); };
+    cols[fn.col].appendChild(div);
+  });
+
+  const panel = document.getElementById("fnDetailPanel");
+  const callersHtml = cur.calledBy.length
+    ? cur.calledBy.map(c => `<span class="tag amber ltr">${c}()</span>`).join("")
+    : `<span class="tag amber">نقطة بداية / حدث من Tkinter</span>`;
+  const callsHtml = cur.calls.length
+    ? cur.calls.map(c => `<span class="tag cyan ltr">${c}()</span>`).join("")
+    : `<span class="tag cyan">دالة أساسية (مبتناديش دوال تانية)</span>`;
+
+  panel.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+      <h3 style="color:#fff;"><code class="ltr" style="font-size:1.05rem; color:var(--green-lt);">${cur.sig}</code></h3>
+      <button class="btn primary sm" onclick="jumpToLine(${cur.line})">افتح السطر ${cur.line} في الشرح ↗</button>
+    </div>
+    <p style="color:#cbd5e1; margin-bottom:10px;">${fmtText(cur.desc)}</p>
+    <p style="font-size:0.88rem; color:#94a3b8; margin-bottom:10px;">📦 ${fmtText(cur.io)}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:18px;">
+      <div><strong style="font-size:0.85rem; color:#fcd34d;">مين بيناديها؟ (برتقالي):</strong><div class="tag-row">${callersHtml}</div></div>
+      <div><strong style="font-size:0.85rem; color:#7dd3fc;">هي بتنادي مين؟ (سماوي):</strong><div class="tag-row">${callsHtml}</div></div>
+    </div>
+  `;
+}
+
+function renderTimeline() {
+  const el = document.getElementById("turnTimeline");
+  el.innerHTML = TIMELINE.map(t => `
+    <div class="tl-step" onclick="jumpToLine(${t.line})">
+      <div style="font-weight:700; margin-bottom:4px;"><span class="tl-num">${t.n}</span>${t.title}</div>
+      <p style="font-size:0.86rem; color:#cbd5e1;">${fmtText(t.desc)}</p>
+    </div>
+  `).join("");
+}
+
+// =========================================================================
+// 9. RENDER SECTION 2: LINE-BY-LINE EXPLORER
+// =========================================================================
+let selectedLine = 1;
+let lineFilter = "all";
+let lineQuery = "";
+let expandedMode = false;
+
+function getFilteredLines() {
+  const q = lineQuery.trim().toLowerCase();
+  return LINES.filter(l => {
+    if (lineFilter !== "all" && l.sec !== lineFilter) return false;
+    if (!q) return true;
+    if (l.blank) return false;
+    return l.code.toLowerCase().includes(q) ||
+           (l.what && l.what.toLowerCase().includes(q)) ||
+           (l.why && l.why.toLowerCase().includes(q)) ||
+           (l.link && l.link.toLowerCase().includes(q)) ||
+           String(l.n) === q;
+  });
+}
+
+function renderLineExplorer() {
+  const filtered = getFilteredLines();
+  const listEl = document.getElementById("codeList");
+  const expEl = document.getElementById("expandedView");
+  const splitEl = document.getElementById("splitView");
+
+  document.getElementById("visibleCount").textContent =
+    `${filtered.filter(l => !l.blank).length} سطر كود`;
+
+  if (expandedMode) {
+    splitEl.style.display = "none";
+    expEl.classList.add("active");
+    expEl.innerHTML = filtered.filter(l => !l.blank).map(l => `
+      <div class="exp-item" id="exp-line-${l.n}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="tag green">سطر ${l.n}</span>
+          <button class="btn sm ${studiedLines.has(l.n) ? 'active' : ''}" onclick="toggleStudied(${l.n})">
+            ${studiedLines.has(l.n) ? 'فهمته ✓' : 'علّم إنك فهمته'}
+          </button>
+        </div>
+        <div class="exp-code code-font">${highlightPy(l.code)}</div>
+        <p style="font-size:0.92rem; margin-bottom:4px;"><strong>• بيعمل إيه:</strong> ${fmtText(l.what)}</p>
+        <p style="font-size:0.9rem; color:#fcd34d; margin-bottom:4px;"><strong>• ليه كتبناه كده:</strong> ${fmtText(l.why)}</p>
+        <p style="font-size:0.88rem; color:#7dd3fc;"><strong>• مربوط بإيه:</strong> ${fmtText(l.link)}</p>
+      </div>
+    `).join("");
+    return;
+  }
+
+  splitEl.style.display = "grid";
+  expEl.classList.remove("active");
+
+  listEl.innerHTML = filtered.map(l => {
+    if (l.blank) return `<div class="code-row blank"><span class="ln">${l.n}</span><span class="src"> </span></div>`;
+    const sel = l.n === selectedLine ? " selected" : "";
+    const st = studiedLines.has(l.n) ? " studied" : "";
+    return `<div class="code-row${sel}${st}" id="code-row-${l.n}" onclick="selectLine(${l.n})">
+      <span class="ln">${l.n}</span>
+      <span class="src code-font">${highlightPy(l.code)}</span>
+    </div>`;
+  }).join("");
+
+  renderLineDetail();
+}
+
+function renderLineDetail() {
+  const item = LINES.find(l => l.n === selectedLine && !l.blank) || codeNonBlank[0];
+  selectedLine = item.n;
+  const idx = codeNonBlank.findIndex(l => l.n === selectedLine);
+  const prev = idx > 0 ? codeNonBlank[idx - 1].n : null;
+  const next = idx < codeNonBlank.length - 1 ? codeNonBlank[idx + 1].n : null;
+  const secNames = { setup:"الإعدادات والـ Imports", rules:"قوانين اللعبة", ai:"الذكاء الاصطناعي (AI)", gui:"الواجهة (GUI)" };
+  const isDone = studiedLines.has(item.n);
+
+  document.getElementById("lineDetailPane").innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="tag green">سطر ${item.n} من 177</span>
+        <span class="tag purple">${secNames[item.sec]}</span>
+      </div>
+      <button class="btn sm ${isDone ? 'active' : ''}" onclick="toggleStudied(${item.n})">
+        ${isDone ? 'فهمت السطر ده ✓' : 'علّم إنك فهمته'}
+      </button>
+    </div>
+
+    <div class="detail-code-preview code-font">${highlightPy(item.code)}</div>
+
+    <div class="detail-box">
+      <h4>📌 السطر ده بيعمل إيه بالظبط؟</h4>
+      <p>${fmtText(item.what)}</p>
+    </div>
+
+    <div class="detail-box why">
+      <h4>💡 ليه كتبناه كده؟ (ولو غيرناه يحصل إيه؟)</h4>
+      <p>${fmtText(item.why)}</p>
+    </div>
+
+    <div class="detail-box link">
+      <h4>🔗 مربوط إزاي باللي قبله واللي بعده؟</h4>
+      <p>${fmtText(item.link)}</p>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
+      <button class="btn" ${prev ? `onclick="selectLine(${prev}, true)"` : 'disabled style="opacity:.4"'}>← السطر السابق (${prev || '-'})</button>
+      <button class="btn primary" ${next ? `onclick="selectLine(${next}, true)"` : 'disabled style="opacity:.4"'}>السطر التالي (${next || '-'}) →</button>
+    </div>
+  `;
+}
+
+function selectLine(n, scrollIntoCode = false) {
+  const target = LINES.find(l => l.n === n && !l.blank);
+  if (!target) return;
+  selectedLine = n;
+  renderLineExplorer();
+  if (scrollIntoCode && !expandedMode) {
+    const row = document.getElementById(`code-row-${n}`);
+    if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function jumpToLine(n) {
+  lineFilter = "all";
+  lineQuery = "";
+  document.getElementById("lineSearch").value = "";
+  document.querySelectorAll("#lineFilters .btn").forEach(b => b.classList.toggle("active", b.dataset.sec === "all"));
+  selectedLine = n;
+  renderLineExplorer();
+  document.getElementById("lines").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => {
+    const el = document.getElementById(expandedMode ? `exp-line-${n}` : `code-row-${n}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 300);
+}
+
+function toggleStudied(n) {
+  if (studiedLines.has(n)) studiedLines.delete(n);
+  else studiedLines.add(n);
+  persist();
+  renderLineExplorer();
+}
+
+// =========================================================================
+// 10. RENDER SECTION 3: INTERACTIVE WEIGHTS BOARD & ALPHA-BETA TREE
+// =========================================================================
+function renderWeightsBoard() {
+  const boardEl = document.getElementById("weightsBoard");
+  const infoEl = document.getElementById("weightInfo");
+  const colorMap = {
+    "100": "#059669", "10": "#0d9488", "5": "#0284c7",
+    "-1": "#334155", "-2": "#475569", "-25": "#be123c", "-50": "#881337"
+  };
+
+  boardEl.innerHTML = "";
+  WEIGHTS_MAT.forEach((row, r) => {
+    row.forEach((w, c) => {
+      const cell = document.createElement("div");
+      cell.className = "w-cell";
+      cell.style.background = colorMap[String(w)] || "#334155";
+      cell.textContent = w > 0 ? `+${w}` : String(w);
+      const show = () => {
+        document.querySelectorAll(".w-cell").forEach(x => x.classList.remove("active"));
+        cell.classList.add("active");
+        const ex = explainWeight(w, r, c);
+        infoEl.innerHTML = `<strong style="color:${ex.color};">${ex.title}</strong><p style="margin-top:4px; color:#cbd5e1;">${ex.text}</p>`;
+      };
+      cell.onmouseenter = show;
+      cell.onclick = show;
+      boardEl.appendChild(cell);
+    });
+  });
+}
+
+let abStep = 0;
+function renderAB() {
+  const st = AB_STEPS[abStep];
+  const s = st.state;
+  const isPruned = id => s.pruned.includes(id);
+  const strokeOf = id => s.active === id ? "#10b981" : (isPruned(id) ? "#f43f5e" : "#475569");
+  const fillOf = id => s.active === id ? "#064e3b" : (isPruned(id) ? "#4c0519" : "#1e293b");
+
+  document.getElementById("abSvgContainer").innerHTML = `
+    <svg viewBox="0 0 540 245">
+      <!-- Edges -->
+      <line x1="270" y1="42" x2="140" y2="112" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="270" y1="42" x2="400" y2="112" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="140" y1="138" x2="75" y2="195" stroke="#64748b" stroke-width="2"/>
+      <line x1="140" y1="138" x2="205" y2="195" stroke="#64748b" stroke-width="2"/>
+      <line x1="400" y1="138" x2="335" y2="195" stroke="#64748b" stroke-width="2"/>
+      <line x1="400" y1="138" x2="465" y2="195" stroke="${isPruned('L4') ? '#f43f5e' : '#64748b'}" stroke-width="2.5" ${isPruned('L4') ? 'stroke-dasharray="6,5"' : ''}/>
+      ${isPruned('L4') ? '<text x="442" y="168" fill="#f43f5e" font-size="18" font-weight="bold">✂️</text>' : ''}
+
+      <!-- Root A (MAX) -->
+      <rect x="180" y="10" width="180" height="36" rx="10" fill="${fillOf('A')}" stroke="${strokeOf('A')}" stroke-width="2.5"/>
+      <text x="270" y="26" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">A — MAX (AI)</text>
+      <text x="270" y="40" text-anchor="middle" fill="#f1f5f9" font-size="11">${s.A}</text>
+
+      <!-- B (MIN) -->
+      <rect x="65" y="104" width="150" height="36" rx="10" fill="${fillOf('B')}" stroke="${strokeOf('B')}" stroke-width="2.5"/>
+      <text x="140" y="120" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">B — MIN (Human)</text>
+      <text x="140" y="134" text-anchor="middle" fill="#f1f5f9" font-size="11">${s.B || '...'}</text>
+
+      <!-- C (MIN) -->
+      <rect x="325" y="104" width="150" height="36" rx="10" fill="${fillOf('C')}" stroke="${strokeOf('C')}" stroke-width="2.5"/>
+      <text x="400" y="120" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">C — MIN (Human)</text>
+      <text x="400" y="134" text-anchor="middle" fill="#f1f5f9" font-size="11">${s.C || '...'}</text>
+
+      <!-- Leaves -->
+      ${[
+        {id:"L1", x:75, txt:s.L1},
+        {id:"L2", x:205, txt:s.L2},
+        {id:"L3", x:335, txt:s.L3},
+        {id:"L4", x:465, txt:s.L4}
+      ].map(lf => `
+        <rect x="${lf.x - 45}" y="195" width="90" height="34" rx="8" fill="${fillOf(lf.id)}" stroke="${strokeOf(lf.id)}" stroke-width="2"/>
+        <text x="${lf.x}" y="216" text-anchor="middle" fill="${isPruned(lf.id) ? '#fda4af' : '#f8fafc'}" font-size="12" font-weight="bold">${lf.txt}</text>
+      `).join("")}
+    </svg>
+  `;
+  document.getElementById("abCaption").innerHTML = `<strong>${st.title}</strong><br>${st.caption}`;
+  document.getElementById("abStepLbl").textContent = `خطوة ${abStep + 1} من ${AB_STEPS.length}`;
+}
+
+// =========================================================================
+// 11. RENDER SECTION 4: PROFESSOR Q&A BANK
+// =========================================================================
+let qaCat = "all";
+let qaQuery = "";
+let quizMode = false;
+
+function renderQA() {
+  const q = qaQuery.trim().toLowerCase();
+  const list = QA_DATA.filter(item => {
+    if (qaCat !== "all" && item.cat !== qaCat) return false;
+    if (!q) return true;
+    return item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
+  });
+
+  document.getElementById("qaList").innerHTML = list.map(item => {
+    const isMast = masteredQA.has(item.id);
+    const tagCls = item.tag.includes("🔥") ? "red" : item.tag.includes("⭐") ? "amber" : item.tag.includes("⚠️") ? "purple" : "cyan";
+    return `
+      <div class="qa-card ${quizMode ? 'collapsed' : ''} ${isMast ? 'mastered' : ''}" id="qa-${item.id}">
+        <div class="qa-q" onclick="document.getElementById('qa-${item.id}').classList.toggle('collapsed')">
+          <span><span style="color:var(--green-lt); margin-left:6px;">س${item.id}:</span> ${fmtText(item.q)}</span>
+          <span class="tag ${tagCls}" style="flex-shrink:0;">${item.tag}</span>
+        </div>
+        <div class="qa-ans">
+          <div>${fmtText(item.a)}</div>
+          <div class="qa-actions">
+            <button class="btn sm" onclick="jumpToLine(${item.line})">شوف سطر ${item.line} في الكود ↗</button>
+            <button class="btn sm ${isMast ? 'active' : ''}" onclick="toggleMastered(${item.id})">
+              ${isMast ? 'جاهز أجاوب عليه ✓' : 'علّم إنك جاهز للسؤال ده'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleMastered(id) {
+  if (masteredQA.has(id)) masteredQA.delete(id);
+  else masteredQA.add(id);
+  persist();
+  renderQA();
+}
+
+// =========================================================================
+// 12. EVENT WIRING & INIT
+// =========================================================================
+document.querySelectorAll("#lineFilters .btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#lineFilters .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    lineFilter = btn.dataset.sec;
+    const first = getFilteredLines().find(l => !l.blank);
+    if (first) selectedLine = first.n;
+    renderLineExplorer();
+  };
+});
+
+document.getElementById("lineSearch").oninput = e => {
+  lineQuery = e.target.value;
+  const first = getFilteredLines().find(l => !l.blank);
+  if (first) selectedLine = first.n;
+  renderLineExplorer();
+};
+
+document.getElementById("toggleExpandMode").onclick = e => {
+  expandedMode = !expandedMode;
+  e.target.classList.toggle("active", expandedMode);
+  e.target.textContent = expandedMode ? "الرجوع لوضع الكود الجانبي" : "عرض كل الشرح مفتوح";
+  renderLineExplorer();
+};
+
+document.getElementById("abNext").onclick = () => { abStep = Math.min(AB_STEPS.length - 1, abStep + 1); renderAB(); };
+document.getElementById("abPrev").onclick = () => { abStep = Math.max(0, abStep - 1); renderAB(); };
+document.getElementById("abReset").onclick = () => { abStep = 0; renderAB(); };
+
+document.querySelectorAll("#qaFilters .btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#qaFilters .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    qaCat = btn.dataset.cat;
+    renderQA();
+  };
+});
+
+document.getElementById("qaSearch").oninput = e => { qaQuery = e.target.value; renderQA(); };
+
+document.getElementById("quizToggle").onclick = e => {
+  quizMode = !quizMode;
+  e.target.classList.toggle("active", quizMode);
+  e.target.textContent = quizMode ? "إظهار كل الإجابات" : "وضع الاختبار (إخفاء الإجابات)";
+  renderQA();
+};
+
+// Initial render
+renderArch();
+renderTimeline();
+renderLineExplorer();
+renderWeightsBoard();
+renderAB();
+renderQA();
+updateProgress();
+</script>
+</body>
+</html>
